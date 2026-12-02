@@ -7,20 +7,25 @@ import { SIDEBAR_SLOT_ID } from "./SidebarSlot";
 import { ThemeToggle } from "./ThemeToggle";
 import packageJson from "../package.json";
 
-type SidebarMode = "narrow" | "wide";
+type SidebarMode = "narrow" | "wide" | "full";
 
 /** Directories with a filter panel and an in-place search in the sidebar. */
 const DIRECTORY_PATHS = new Set(["/libraries", "/integrations"]);
 
+/** Routes that own the whole frame: no sidebar, the header carries navigation. */
+const FULL_BLEED_PATHS = new Set(["/"]);
+
 function sidebarModeFor(pathname: string): SidebarMode {
+  if (FULL_BLEED_PATHS.has(pathname)) return "full";
   return DIRECTORY_PATHS.has(pathname) ? "wide" : "narrow";
 }
 
 /**
  * The one layout every route shares: a sidebar (brand, search, navigation,
  * page-specific content, repo links) and the content card. The sidebar is
- * narrow by default and widens on the directories to fit their filters. Small
- * screens get a compact top bar instead.
+ * narrow by default and widens on the directories to fit their filters. The
+ * homepage renders full bleed with a top bar instead. Small screens get a
+ * compact top bar.
  */
 export function AppFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -57,20 +62,22 @@ export function AppFrame({ children }: { children: ReactNode }) {
 
   return (
     <div className="app-frame library-page-shell" data-sidebar={mode}>
-      <Header />
-      <aside className="app-frame-sidebar" aria-label="Sidebar">
-        <div className="app-frame-brand"><BrandLink /></div>
-        <div className="app-frame-search"><SiteSearch /></div>
-        <div className="app-frame-nav"><AppSidebar /></div>
-        <div id={SIDEBAR_SLOT_ID} className="app-frame-slot" />
-        <div className="app-frame-footer">
-          <div className="app-frame-footer-controls">
-            <RepoStars stars={stars} />
-            <ThemeToggle />
+      <Header fullBleed={mode === "full"} />
+      {mode !== "full" && (
+        <aside className="app-frame-sidebar" aria-label="Sidebar">
+          <div className="app-frame-brand"><BrandLink /></div>
+          <div className="app-frame-search"><SiteSearch /></div>
+          <div className="app-frame-nav"><AppSidebar /></div>
+          <div id={SIDEBAR_SLOT_ID} className="app-frame-slot" />
+          <div className="app-frame-footer">
+            <div className="app-frame-footer-controls">
+              <RepoStars stars={stars} />
+              <ThemeToggle />
+            </div>
+            <span className="app-frame-version">v{packageJson.version}</span>
           </div>
-          <span className="app-frame-version">v{packageJson.version}</span>
-        </div>
-      </aside>
+        </aside>
+      )}
       <main ref={panelRef} className="app-frame-panel">
         {children}
       </main>

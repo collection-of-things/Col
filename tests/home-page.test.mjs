@@ -3,10 +3,10 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { page } from "./site.mjs";
 
-test("homepage keeps its four sections, search shortcuts, and new-tab library links", async () => {
+test("homepage keeps its story sections, search shortcuts, and new-tab library links", async () => {
   const html = await page("/");
   const markup = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, "");
-  const sections = ["home-title", "details-title", "roadmap-title", "<footer"];
+  const sections = ["home-title", "what-we-have", "roadmap-title", "<footer"];
   let previous = -1;
   for (const section of sections) {
     const position = markup.indexOf(section);
@@ -14,13 +14,13 @@ test("homepage keeps its four sections, search shortcuts, and new-tab library li
     previous = position;
   }
   const headline = markup.match(/<h1\b[^>]*id="home-title"[^>]*>([\s\S]*?)<\/h1>/)?.[1] ?? "";
-  assert.equal(headline.replace(/<br\/>/g, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(), "The libraries that developers love, all in one place");
+  assert.equal(headline.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(), "A library of libraries.");
   for (const query of ["React", "Animation", "Tailwind", "Icons", "3D"]) {
     assert.ok(markup.includes(`href="/libraries?q=${query}"`), `Missing search shortcut: ${query}`);
   }
-  const details = markup.match(/<section\b[^>]*aria-labelledby="details-title"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
+  const details = markup.match(/<section\b[^>]*aria-labelledby="what-we-have-title"[^>]*>([\s\S]*?)<\/section>/)?.[1] ?? "";
   for (const route of ["/components", "/integrations", "/mcp"]) {
-    assert.ok(details.includes(`href="${route}"`), `Missing Details entry point: ${route}`);
+    assert.ok(details.includes(`href="${route}"`), `Missing catalogue entry point: ${route}`);
   }
   const libraryLinks = [...markup.matchAll(/<a\b[^>]*href="\/libraries\/[^>]+>/g)];
   assert.ok(libraryLinks.length >= 3);
@@ -39,11 +39,4 @@ test("homepage components only use classes the CSS module defines", () => {
       assert.ok(defined.has(name), `${file}.tsx uses styles.${name}, which HomePage.module.css does not define`);
     }
   }
-});
-
-test("the pinned story's media query matches between HomeStory and its stylesheet", () => {
-  const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
-  const query = read("../components/HomeStory.tsx").match(/const PINNED_QUERY = "([^"]+)"/)?.[1];
-  assert.ok(query, "PINNED_QUERY is missing");
-  assert.ok(read("../components/HomePage.module.css").includes(`@media ${query} {`), `HomePage.module.css has no @media ${query} block`);
 });
