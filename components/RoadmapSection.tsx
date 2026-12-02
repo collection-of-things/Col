@@ -27,13 +27,13 @@ export function RoadmapSection({ roadmap }: { roadmap: Roadmap | null }) {
 
   return (
     <section id="roadmap" className={styles.section} aria-labelledby="roadmap-title">
-      <div className={styles.sectionHeading}>
+      <div className={`${styles.sectionHeading} ${styles.reveal}`}>
         <div>
           <h2 id="roadmap-title">Roadmap</h2>
           <p>Major milestones, straight from GitHub issues.</p>
         </div>
-        <a href={repo.issues} target="_blank" rel="noopener noreferrer" className="ld-button">
-          <span className="cap">View all issues</span>
+        <a href={repo.issues} target="_blank" rel="noopener noreferrer" className={styles.textLink}>
+          View all issues
           <ArrowUpRight aria-hidden />
         </a>
       </div>
