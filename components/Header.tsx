@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { usePathname } from "@/hooks/use-pathname";
 import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Link } from "@/components/Link";
 import { BrandLink, RepoStars, SiteSearch, useRepoStars } from "./SiteChrome";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -16,8 +17,11 @@ const links = [
   ["Sponsors", "/sponsors"],
 ] as const;
 
-/** Compact top bar for small screens. On desktop the sidebar carries all of this. */
-export function Header() {
+/**
+ * Compact top bar for small screens. On desktop the sidebar carries navigation,
+ * except on full-bleed routes where this bar shows the links instead.
+ */
+export function Header({ fullBleed = false }: { fullBleed?: boolean }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const stars = useRepoStars();
@@ -26,7 +30,7 @@ export function Header() {
     setMenuOpen(false);
   }, [pathname]);
 
-  const headerClass = "site-header site-header-solid site-header-app";
+  const headerClass = `site-header site-header-solid site-header-app${fullBleed ? " site-header-home" : ""}`;
 
   return (
     <header className={headerClass}>
@@ -34,6 +38,19 @@ export function Header() {
         <div className="site-header-left">
           <BrandLink />
         </div>
+
+        {fullBleed && (
+          <nav className="site-header-links" aria-label="Primary">
+            {links.filter(([label]) => label !== "Home").map(([label, href]) => {
+              const active = pathname === href || pathname.startsWith(`${href}/`);
+              return (
+                <Link key={href} to={href} className="site-header-link" aria-current={active ? "page" : undefined}>
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
+        )}
 
         <div className="site-header-actions">
           <SiteSearch className="site-header-search" />
