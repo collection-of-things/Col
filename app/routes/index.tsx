@@ -2,11 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRoadmap } from "@/lib/roadmap";
 import { pageHead, siteUrl } from "@/lib/site";
-import { HeroBackdrop, HeroCopy } from "@/components/HomeHero";
 import { HomeStory } from "@/components/HomeStory";
-import { RoadmapSection } from "@/components/RoadmapSection";
-import { SiteFooter } from "@/components/SiteFooter";
-import { WhatsInsideSection } from "@/components/WhatsInsideSection";
 import styles from "@/components/HomePage.module.css";
 
 /** The roadmap from GitHub issues, edge-cached for five minutes (see lib/roadmap.ts). */
@@ -24,7 +20,7 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-/** The homepage plays as one pinned screen: hero, then details, then the roadmap with the footer (see HomeStory). */
+/** The homepage runs as a scroll story: hero, what the directory holds, what it does, then the roadmap. */
 function Home() {
   const roadmap = Route.useLoaderData();
   return (
@@ -37,14 +33,7 @@ function Home() {
         url: `${siteUrl}/`,
         description: "A community-maintained directory for discovering UI libraries by category, stack, and use case.",
       }).replace(/</g, "\\u003c") }} />
-      <HomeStory
-        backdrop={<HeroBackdrop />}
-        scenes={[
-          { id: "hero", content: <HeroCopy /> },
-          { id: "details", content: <WhatsInsideSection /> },
-          { id: "roadmap", content: <><RoadmapSection roadmap={roadmap} /><SiteFooter /></> },
-        ]}
-      />
+      <HomeStory roadmap={roadmap} />
     </div>
   );
 }
