@@ -1,130 +1,111 @@
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Link } from "@/components/Link";
-import { ArrowRight, ArrowUpRight, Heart, Search } from "lucide-react";
-import { CATEGORIES, STACKS, libraries, libraryBySlug } from "@/data/libraries";
-import reactBits from "@/data/library-details/react-bits";
-import { hostname } from "@/lib/utils";
+import { componentIndex } from "@/data/components";
+import { integrations } from "@/data/integrations";
+import { libraries, libraryBySlug } from "@/data/libraries";
 import { LibraryLogo } from "./LibraryLogo";
 import styles from "./HomePage.module.css";
 
-const popularSearches = ["React", "Animation", "Tailwind", "Components", "Icons", "3D"] as const;
+const componentCount = Object.values(componentIndex).reduce((total, list) => total + list.length, 0);
 
-const featuredLibraries = ["21st-dev", "react-bits", "shadcn-ui"].map(libraryBySlug);
-
-const stats = [
-  { value: libraries.length, label: "libraries" },
-  { value: CATEGORIES.length, label: "categories" },
-  { value: STACKS.length, label: "stacks" },
+const inventory = [
+  {
+    label: "Libraries",
+    href: "/libraries",
+    count: libraries.length.toLocaleString("en-US"),
+    text: "Every entry links to the project's own site, repository, and documentation.",
+  },
+  {
+    label: "Components",
+    href: "/components",
+    count: componentCount.toLocaleString("en-US"),
+    text: "Documented components, checked against the library that ships them.",
+  },
+  {
+    label: "Integrations",
+    href: "/integrations",
+    count: integrations.length.toLocaleString("en-US"),
+    text: "MCP servers and design-tool connectors, with provider setup details.",
+  },
+  {
+    label: "Agents",
+    href: "/mcp",
+    count: "MCP",
+    text: "Col MCP finds and inspects components without leaving the editor.",
+  },
 ] as const;
 
-/** The React Bits install guide, so the featured example points at real official docs. */
-const installGuidesDocs = reactBits.docsUrl;
+const popularSearches = ["React", "Animation", "Tailwind", "Components", "Icons", "3D"] as const;
+
+const shelfSlugs = ["21st-dev", "shadcn-ui", "react-bits", "motion", "aceternity-ui", "radix-ui"] as const;
+const shelves = shelfSlugs.map(libraryBySlug);
 
 const newTab = { target: "_blank", rel: "noopener noreferrer" } as const;
 
-/** The three jobs Col MCP supports for a coding agent, in order. */
-const mcpSteps = [
-  { title: "Find a fit", text: "Compare components across libraries for your stack." },
-  { title: "Inspect it", text: "Check previews, compatibility, and known gaps." },
-  { title: "Implement it", text: "Your agent adds it to the project from the sources." },
-] as const;
-
 /**
- * Homepage "Details" bento: six tiles in a responsive grid. Search and Col MCP
- * span columns on wider screens. Each pairs
- * a short description with a real way in: search shortcuts, directory counts,
- * featured libraries, an official install guide, the saved list, and MCP setup.
- * Components and integrations have their own entry points within those tiles.
+ * "What we have": the inventory of the directory, the searches that work, and
+ * six shelves to start from. Every link goes to a real route.
  */
 export function WhatsInsideSection() {
   return (
-    <section className={styles.section} aria-labelledby="details-title">
-      <div className={styles.sectionHeading}>
-        <div>
-          <h2 id="details-title">Details</h2>
-          <p>Find libraries, preview components, and follow official setup docs.</p>
+    <section id="what-we-have" className={styles.section} aria-labelledby="what-we-have-title">
+      <div className={styles.sectionInner}>
+        <div className={`${styles.sectionHead} ${styles.reveal}`}>
+          <h2 id="what-we-have-title">What we have</h2>
+          <p>A working catalogue of UI libraries, the components inside them, and the integrations that connect them.</p>
         </div>
-      </div>
-      <div className={styles.bento}>
-        <article className={`${styles.cell} ${styles.cellWide}`}>
-          <h3><Link to="/libraries" className={styles.cellTitle}>Libraries and components <ArrowRight aria-hidden /></Link></h3>
-          <p>Filter libraries by category, stack, or use case. Search components and select a match to view its official demo and docs.</p>
-          <div className={styles.cellFoot}>
-            <Link to="/libraries" className={styles.searchField}>
-              <Search aria-hidden />
-              <span>Search libraries</span>
+
+        <div className={`${styles.inventory} ${styles.reveal}`}>
+          {inventory.map((item, index) => (
+            <Link key={item.label} to={item.href} className={styles.inventoryRow}>
+              <span className={styles.rowIndex}>{String(index + 1).padStart(2, "0")}</span>
+              <span className={styles.rowLabel}>{item.label}</span>
+              <span className={styles.rowDesc}>{item.text}</span>
+              <span className={styles.rowCount}>{item.count}</span>
+              <ArrowRight className={styles.rowArrow} aria-hidden />
             </Link>
-            <Link to="/components" className={styles.searchField}>
-              <Search aria-hidden />
-              <span>Search components and view demos</span>
+          ))}
+        </div>
+
+        <div className={`${styles.searches} ${styles.reveal}`}>
+          <span>Popular searches</span>
+          <nav aria-label="Popular searches">
+            {popularSearches.map((query) =>
+              query === "Components" ? (
+                <Link key={query} to="/components">{query}</Link>
+              ) : (
+                <Link key={query} to="/libraries" search={{ q: query }}>{query}</Link>
+              ),
+            )}
+          </nav>
+        </div>
+
+        <div className={styles.shelvesBlock}>
+          <div className={styles.shelvesHead}>
+            <h3>In the stacks</h3>
+            <Link to="/libraries" className={styles.textLink}>
+              All libraries
+              <ArrowRight aria-hidden />
             </Link>
-            <nav className={styles.chips} aria-label="Popular library searches">
-              {popularSearches.map((query) => (
-                query === "Components"
-                  ? <Link key={query} to="/components">{query}</Link>
-                  : <Link key={query} to="/libraries" search={{ q: query }}>{query}</Link>
-              ))}
-            </nav>
           </div>
-        </article>
-
-        <article className={styles.cell}>
-          <h3><Link to="/libraries" className={styles.cellTitle}>The directory <ArrowRight aria-hidden /></Link></h3>
-          <dl className={styles.stats}>
-            {stats.map(({ value, label }) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-        </article>
-
-        <article className={styles.cell}>
-          <h3><Link to="/libraries/$slug" params={{ slug: "shadcn-ui" }} {...newTab} className={styles.cellTitle}>Official sources <ArrowUpRight aria-hidden /></Link></h3>
-          <p>Go straight to each library&apos;s website, documentation, and repository.</p>
-          <ul className={`${styles.cellFoot} ${styles.featured}`}>
-            {featuredLibraries.map((library) => (
+          <ul className={styles.shelves}>
+            {shelves.map((library) => (
               <li key={library.slug}>
-                <Link to="/libraries/$slug" params={{ slug: library.slug }} {...newTab} className={styles.libraryLink}>
-                  <LibraryLogo url={library.url} name={library.name} size={28} />
-                  <span><strong>{library.name}</strong><span>{library.category}</span></span>
+                <Link
+                  to="/libraries/$slug"
+                  params={{ slug: library.slug }}
+                  {...newTab}
+                  className={styles.shelfLink}
+                >
+                  <LibraryLogo url={library.url} name={library.name} size={26} />
+                  <span className={styles.shelfName}>{library.name}</span>
+                  <span className={styles.shelfMeta}>{library.category}</span>
                   <ArrowUpRight aria-hidden />
                 </Link>
               </li>
             ))}
           </ul>
-        </article>
-
-        <article className={styles.cell}>
-          <h3><Link to="/libraries/$slug" params={{ slug: "react-bits" }} {...newTab} className={styles.cellTitle}>Official install guides <ArrowUpRight aria-hidden /></Link></h3>
-          <p>Col keeps no install commands of its own. Every listing points at the library&apos;s current setup docs.</p>
-          <a href={installGuidesDocs} {...newTab} className={`${styles.cellFoot} ${styles.command}`}>{hostname(installGuidesDocs)}</a>
-        </article>
-
-        <article className={styles.cell}>
-          <h3><Link to="/libraries" className={styles.cellTitle}>Save for later <ArrowRight aria-hidden /></Link></h3>
-          <p>Keep useful libraries saved in your browser while you compare options.</p>
-          <span className={`${styles.cellFoot} ${styles.cellIcon}`} aria-hidden><Heart /></span>
-        </article>
-
-        <article className={`${styles.cell} ${styles.cellFull}`}>
-          <div className={styles.mcpCopy}>
-            <h3>
-              <Link to="/mcp" className={styles.cellTitle}>Col MCP <ArrowRight aria-hidden /></Link>
-            </h3>
-            <p>Search libraries and verified components with your coding agent, with previews where available.</p>
-            <Link to="/integrations" className={styles.cellTitle}>MCP servers and connectors <ArrowRight aria-hidden /></Link>
-          </div>
-          <ol className={styles.flow}>
-            {mcpSteps.map(({ title, text }, index) => (
-              <li key={title}>
-                <span className={styles.flowIndex}>{index + 1}</span>
-                <strong>{title}</strong>
-                <span>{text}</span>
-              </li>
-            ))}
-          </ol>
-        </article>
+        </div>
       </div>
     </section>
   );
