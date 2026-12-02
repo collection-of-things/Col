@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
-import { basename, delimiter, dirname, isAbsolute, relative, resolve } from "node:path";
+import { basename, delimiter, dirname, isAbsolute, relative, resolve, win32 } from "node:path";
 import { gunzipSync } from "node:zlib";
 
 // npm supplies its actual entry point in npm_execpath; Bun and pnpm set their
@@ -44,6 +44,11 @@ function inside(root, path) {
   return child !== ".." && !child.startsWith("../") && !child.startsWith("..\\") && !isAbsolute(child);
 }
 
+/** A tarball path that is absolute on either platform, or climbs out with "..". */
+function escapesLocalPath(local) {
+  return local.split(/[\\/]/).includes("..") || isAbsolute(local) || win32.isAbsolute(local);
+}
+
 function rejectLinks(root, path, checkedDirectories = new Set()) {
   let current = resolve(root);
   for (const segment of relative(root, path).split(/[\\/]/).filter(Boolean)) {
@@ -71,7 +76,7 @@ export function restoreArchive({ bytes, integrity, installRoot, packagePath, Par
   const parser = new Parser({ strict: true, filter: (name, entry) => {
     const local = name.replace(/^[^/]+\//, "");
     if (!local || local === name) return false;
-    if (local.split(/[\\/]/).includes("..") || isAbsolute(local) || ["SymbolicLink", "Link"].includes(entry.type)) throw new Error(`Unsafe archive entry: ${name}`);
+    if (escapesLocalPath(local) || ["SymbolicLink", "Link"].includes(entry.type)) throw new Error(`Unsafe archive entry: ${name}`);
     if (!["File", "OldFile"].includes(entry.type)) return false;
     return allowFile(local, `${packagePath}/${local}`);
   }, onReadEntry: entry => {
