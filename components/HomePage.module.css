@@ -368,7 +368,7 @@
   grid-template-columns: 52px minmax(140px, .8fr) minmax(0, 1.4fr) auto 22px;
   align-items: center;
   gap: clamp(14px, 2.4vw, 32px);
-  padding: clamp(20px, 2.5vw, 30px) 0;
+  padding: clamp(20px, 2.5vw, 30px) 14px;
   border-bottom: 1px solid var(--home-line);
   transition: color 160ms ease;
 }
@@ -443,26 +443,6 @@
   text-decoration-color: currentColor;
 }
 
-.shelvesBlock {
-  margin-top: clamp(44px, 6vw, 76px);
-}
-
-.shelvesHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  padding-bottom: 14px;
-}
-
-.shelvesHead h3 {
-  font-family: var(--home-serif);
-  font-size: clamp(24px, 2.4vw, 34px);
-  font-weight: 500;
-  letter-spacing: -.02em;
-}
-
 .textLink {
   display: inline-flex;
   align-items: center;
@@ -481,66 +461,19 @@
   text-underline-offset: 4px;
 }
 
-.shelves {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.shelves li {
-  border-top: 1px solid var(--home-line);
-  position: relative;
-  z-index: 1;
-}
-
-.shelfLink {
-  display: grid;
-  grid-template-columns: 32px minmax(150px, .4fr) minmax(0, 1fr) auto 16px;
-  align-items: center;
-  gap: 16px;
-  padding: 18px 14px;
-  transition: color 220ms ease;
-}
-
-.shelfLink:hover {
-  color: var(--home-accent-ink);
-  text-decoration: none;
-}
-
-.shelfIndex {
-  grid-column: 1;
-  color: var(--home-muted);
-  font-family: var(--home-mono);
-  font-size: 10.5px;
-}
-
-.shelfName {
-  grid-column: 2;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.shelfMeta {
-  grid-column: 4;
-  justify-self: end;
-  color: var(--home-muted);
-  font-family: var(--home-mono);
-  font-size: 10.5px;
-  text-transform: lowercase;
-}
-
-.shelfLink svg {
-  grid-column: 5;
-  width: 14px;
-  height: 14px;
-}
-
 /* Flowing Menu, after React Bits (reactbits.dev/c/components/flowing-menu): one
    accent band glides between rows and carries that row's preview marquee. */
 .flowMenu {
   position: relative;
+}
+.flowList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.flowList li {
+  position: relative;
+  z-index: 1;
 }
 
 .flowBand {
@@ -581,30 +514,25 @@
 .flowPart {
   display: flex;
   flex: 0 0 auto;
-  width: 208px;
   height: 100%;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
+  gap: 10px;
+  padding: 14px 18px;
 }
-
 .flowPart img {
   display: block;
-  width: 96px;
-  height: calc(100% - 12px);
+  height: 100%;
+  aspect-ratio: 1200 / 630;
   flex: 0 0 auto;
   object-fit: cover;
   object-position: top center;
   border-radius: 6px;
   opacity: .92;
 }
-
 .flowName {
-  overflow: hidden;
   color: rgba(20, 10, 6, .82);
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 700;
-  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -613,19 +541,17 @@
   to { transform: translate3d(-50%, 0, 0); }
 }
 
-/* The covered row flips to dark ink on the accent band. The static meta and
-   arrow step aside so the strip has the right side to itself. */
-.shelves li[data-active="true"] .shelfLink {
+/* The covered row flips to dark ink on the accent band. The description,
+   count and arrow step aside so the strip has the right side to itself. */
+.flowList li[data-active="true"] .inventoryRow {
   color: #140a06;
 }
-
-.shelves li[data-active="true"] .shelfIndex,
-.shelves li[data-active="true"] .shelfMeta {
+.flowList li[data-active="true"] .rowIndex {
   color: rgba(20, 10, 6, .66);
 }
-
-.shelves li[data-active="true"] .shelfMeta,
-.shelves li[data-active="true"] .shelfLink svg {
+.flowList li[data-active="true"] .rowDesc,
+.flowList li[data-active="true"] .rowCount,
+.flowList li[data-active="true"] .rowArrow {
   opacity: 0;
   transition: opacity 160ms ease;
 }
@@ -642,12 +568,15 @@
     display: none;
   }
 
-  .shelves li[data-active="true"] .shelfLink {
+  .flowList li[data-active="true"] .inventoryRow {
     color: var(--home-accent-ink);
   }
-
-  .shelves li[data-active="true"] .shelfMeta,
-  .shelves li[data-active="true"] .shelfLink svg {
+  .flowList li[data-active="true"] .rowIndex {
+    color: var(--home-muted);
+  }
+  .flowList li[data-active="true"] .rowDesc,
+  .flowList li[data-active="true"] .rowCount,
+  .flowList li[data-active="true"] .rowArrow {
     opacity: 1;
   }
 }
@@ -663,8 +592,9 @@
     animation: none;
   }
 
-  .shelves li[data-active="true"] .shelfMeta,
-  .shelves li[data-active="true"] .shelfLink svg {
+  .flowList li[data-active="true"] .rowDesc,
+  .flowList li[data-active="true"] .rowCount,
+  .flowList li[data-active="true"] .rowArrow {
     transition: none;
   }
 }
@@ -1114,12 +1044,6 @@
       animation-range: entry 0% entry 45%;
     }
 
-    .shelves li {
-      animation: home-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 45%;
-    }
-
     /* Each row draws its own rule as the row arrives. */
     .inventoryRow {
       position: relative;
@@ -1146,7 +1070,6 @@
       animation-range: entry 0% entry 50%;
     }
 
-    .shelvesHead,
     .timeline {
       animation: home-rise linear both;
       animation-timeline: view();
@@ -1168,7 +1091,6 @@
   .primaryButton,
   .secondaryButton,
   .inventoryRow,
-  .shelfLink,
   .searches a,
   .rowArrow,
   .node,
@@ -1179,8 +1101,7 @@
 
   .heroDither,
   .heroDitherField,
-  .heroSheen,
-  .shelves li {
+  .heroSheen {
     animation: none;
   }
 }
@@ -1232,10 +1153,6 @@
   .rowCount {
     grid-row: 1;
     grid-column: 3;
-  }
-
-  .shelves {
-    grid-template-columns: minmax(0, 1fr);
   }
 
   .timeline {
