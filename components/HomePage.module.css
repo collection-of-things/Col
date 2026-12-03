@@ -48,8 +48,10 @@
   box-shadow: 0 30px 90px rgba(0, 0, 0, .4);
 }
 
-/* The dithered plate: dither-kit's canvas fills the card and fades below. */
-.heroMedia {
+/* The dithered plate: dither-kit's canvas over the plain engraving. Both fill
+   the card and share the warm grade, so the fallback matches the dither. */
+.heroPlate,
+.heroDitherLayer {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -57,6 +59,25 @@
   opacity: .92;
   filter: sepia(.6) saturate(1.7) hue-rotate(-16deg) brightness(.72) contrast(1.16);
   pointer-events: none;
+}
+
+.heroPlate {
+  object-fit: cover;
+  object-position: 50% 28%;
+}
+
+.heroDitherLayer {
+  z-index: 1;
+}
+
+/* dither-kit's canvas relies on utility classes from the package; size it here
+   so the plate still fills the card if those are not emitted. */
+.heroDitherLayer canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
 }
 
 .heroSheen {
@@ -616,7 +637,7 @@
   mask-image: linear-gradient(to right, transparent, #000 12%);
 }
 
-@media (pointer: coarse), (max-width: 760px), (prefers-reduced-motion: reduce) {
+@media (pointer: coarse), (max-width: 760px) {
   .flowBand {
     display: none;
   }
@@ -628,6 +649,23 @@
   .shelves li[data-active="true"] .shelfMeta,
   .shelves li[data-active="true"] .shelfLink svg {
     opacity: 1;
+  }
+}
+
+/* Reduced motion keeps the glide instant and the strip still, rather than
+   removing the hover state altogether. */
+@media (prefers-reduced-motion: reduce) {
+  .flowBand {
+    transition: none;
+  }
+
+  .flowTrack {
+    animation: none;
+  }
+
+  .shelves li[data-active="true"] .shelfMeta,
+  .shelves li[data-active="true"] .shelfLink svg {
+    transition: none;
   }
 }
 

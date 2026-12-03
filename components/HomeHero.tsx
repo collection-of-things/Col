@@ -24,6 +24,15 @@ export function HomeHero() {
   return (
     <section className={styles.hero} aria-labelledby="home-title">
       <div className={styles.heroCard}>
+        {/* The same engraving behind the canvas, so the plate is never an empty
+            card while the source loads or if the canvas cannot paint. */}
+        <img
+          className={styles.heroPlate}
+          src="/images/library-of-alexandria-source.webp"
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+        />
         {/* dither-kit paints the engraving's own pixels through an ordered-dither
             matrix on a canvas, so the grain follows the artwork instead of a
             pre-rendered plate. */}
@@ -34,7 +43,7 @@ export function HomeHero() {
           focusY={0.28}
           maxCols={520}
           maxRows={300}
-          className={styles.heroMedia}
+          className={styles.heroDitherLayer}
         />
         <div className={styles.heroSheen} aria-hidden />
         <div className={styles.heroFade} aria-hidden />
