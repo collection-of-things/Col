@@ -5,6 +5,9 @@ export interface LibraryPreview {
 }
 
 export const libraryPreviews: Record<string, LibraryPreview> = {
+  "fulldev-ui": { src: "https://ui.full.dev/og/index.jpg", width: 1200, height: 630 },
+  "bejamas-ui": { src: "https://ui.bejamas.com/og-default.png", width: 1200, height: 630 },
+  "accessible-astro-components": { src: "https://accessible-astro.incluud.dev/social-preview-image.png", width: 1280, height: 640 },
   "chartslibraryui": { src: "https://chartslibraryui.com/social-card.png", width: 1200, height: 630 },
   "affectui": { src: "https://www.affectui.com/og.jpg?v=2", width: 2400, height: 1260 },
   "uiarc": { src: "https://uiarc.dev/opengraph-image.png?e0ab1ba2db881709", width: 1200, height: 630 },

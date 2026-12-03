@@ -111,6 +111,9 @@ import dualkit from "./dualkit.ts";
 import dithercn from "./dithercn.ts";
 import affectui from "./affectui.ts";
 import chartslibraryui from "./chartslibraryui.ts";
+import fulldev_ui from "./fulldev-ui.ts";
+import bejamas_ui from "./bejamas-ui.ts";
+import accessible_astro_components from "./accessible-astro-components.ts";
 
 export type { LibraryDetails };
 
@@ -234,4 +237,7 @@ export const libraryDetails: Record<string, LibraryDetails> = {
   "dithercn": dithercn,
   "affectui": affectui,
   "chartslibraryui": chartslibraryui,
+  "fulldev-ui": fulldev_ui,
+  "bejamas-ui": bejamas_ui,
+  "accessible-astro-components": accessible_astro_components,
 };
