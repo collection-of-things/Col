@@ -78,7 +78,7 @@ Requires Node.js 24.22.1+ (below 25) and [Bun](https://bun.sh). The site builds
 with Bun and runs on Node.
 
 ```sh
-git clone https://git.cafe/collection-of-devs/col Col
+git clone https://github.com/collection-of-things/Col.git
 cd Col
 bun install
 bun run dev
@@ -128,9 +128,9 @@ The site deploys to Cloudflare Workers as the `col` Worker ([`wrangler.jsonc`](w
 
 ## Contribute
 
-Code, issues, and pull requests live on [git.cafe](https://git.cafe/collection-of-devs/col). Read [CONTRIBUTING.md](CONTRIBUTING.md) before adding libraries, components, or code.
+Code, issues, and pull requests live on [GitHub](https://github.com/collection-of-things/Col). Read [CONTRIBUTING.md](CONTRIBUTING.md) before adding libraries, components, or code.
 
-Check existing [issues](https://git.cafe/collection-of-devs/col/issues) first, then [open one](https://git.cafe/collection-of-devs/col/issues/new) per request:
+Check existing [issues](https://github.com/collection-of-things/Col/issues) first, then [open one](https://github.com/collection-of-things/Col/issues/new) per request:
 
 - **Library:** name, official URL, supported frameworks, and what it offers.
 - **Feature:** the problem and the result you expect.
