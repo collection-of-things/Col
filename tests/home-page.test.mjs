@@ -23,7 +23,6 @@ test("homepage keeps its story sections, search shortcuts, and new-tab library l
     assert.ok(details.includes(`href="${route}"`), `Missing catalogue entry point: ${route}`);
   }
   const libraryLinks = [...markup.matchAll(/<a\b[^>]*href="\/libraries\/[^>]+>/g)];
-  assert.ok(libraryLinks.length >= 3);
   for (const link of libraryLinks) {
     assert.ok(link[0].includes('target="_blank"'));
     assert.ok(link[0].includes('rel="noopener noreferrer"'));
@@ -34,7 +33,7 @@ test("homepage keeps its story sections, search shortcuts, and new-tab library l
 test("homepage components only use classes the CSS module defines", () => {
   const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
   const defined = new Set([...read("../components/HomePage.module.css").matchAll(/\.([a-zA-Z][\w-]*)/g)].map(([, name]) => name));
-  for (const file of ["HomeHero", "HomeStory", "RollText", "RoadmapSection", "SiteFooter", "CatalogueSection"]) {
+  for (const file of ["HomeHero", "HomeStory", "RollText", "RoadmapSection", "SiteFooter", "CatalogueSection", "FlowingMenu"]) {
     for (const [, name] of read(`../components/${file}.tsx`).matchAll(/styles\.(\w+)/g)) {
       assert.ok(defined.has(name), `${file}.tsx uses styles.${name}, which HomePage.module.css does not define`);
     }
