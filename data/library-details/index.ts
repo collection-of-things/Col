@@ -110,6 +110,7 @@ import gradients_sh from "./gradients-sh.ts";
 import dualkit from "./dualkit.ts";
 import dithercn from "./dithercn.ts";
 import affectui from "./affectui.ts";
+import chartslibraryui from "./chartslibraryui.ts";
 
 export type { LibraryDetails };
 
@@ -232,4 +233,5 @@ export const libraryDetails: Record<string, LibraryDetails> = {
   "dualkit": dualkit,
   "dithercn": dithercn,
   "affectui": affectui,
+  "chartslibraryui": chartslibraryui,
 };
