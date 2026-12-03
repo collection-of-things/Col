@@ -86,7 +86,7 @@ export const libraries: Library[] = [
     name: "ChartslibraryUI",
     slug: "chartslibraryui",
     addedAt: "2026-12-03T22:31:16+05:00",
-    description: "React chart components for finance, SaaS, and analytics dashboards, each a hand-written SVG TypeScript file with no dependencies beyond React, installed through the shadcn CLI.",
+    description: "React chart components for finance, SaaS, and analytics dashboards, installed through the shadcn CLI.",
     url: "https://chartslibraryui.com",
     category: "Charts & Data Viz",
     stacks: ["React", "TypeScript"],
