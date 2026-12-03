@@ -83,6 +83,17 @@ export interface Library {
 export const libraries: Library[] = [
   ...Object.values(solidCatalogs).map(({ library }) => library),
   {
+    name: "ChartslibraryUI",
+    slug: "chartslibraryui",
+    addedAt: "2026-12-03T22:31:16+05:00",
+    description: "React chart components for finance, SaaS, and analytics dashboards, installed through the shadcn CLI.",
+    url: "https://chartslibraryui.com",
+    category: "Charts & Data Viz",
+    stacks: ["React", "TypeScript"],
+    useCases: ["Dashboards", "Data Visualization"],
+    tags: ["charts", "shadcn registry", "finance", "saas", "zero dependencies"],
+  },
+  {
     name: "affectUI",
     slug: "affectui",
     addedAt: "2026-11-02T12:06:28Z",

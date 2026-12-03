@@ -59,6 +59,7 @@ export const compatibility: LibraryCompatibility[] = [
     ],
   },
   { slug: "affectui", facts: [{ subject: "react", constraint: "19", status: "supported", evidence: "https://www.affectui.com/llms.txt" }] },
+  { slug: "chartslibraryui", facts: [{ subject: "react", constraint: "18 or 19", status: "supported", evidence: "https://chartslibraryui.com/docs" }] },
   {
     slug: "ant-design",
     facts: [
