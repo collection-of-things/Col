@@ -48,42 +48,15 @@
   box-shadow: 0 30px 90px rgba(0, 0, 0, .4);
 }
 
-/* The dithered plate: one wide engraving, cropped to the card and faded below. */
+/* The dithered plate: dither-kit's canvas fills the card and fades below. */
 .heroMedia {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: 50% 14%;
-  opacity: .88;
-  filter: saturate(.92);
+  opacity: .92;
+  filter: sepia(.6) saturate(1.7) hue-rotate(-16deg) brightness(.72) contrast(1.16);
   pointer-events: none;
-}
-
-/* Live dither over the plate: the dot field steps across the engraving so the
-   grain moves, and a slow accent wash drifts behind it. */
-.heroDither {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  overflow: hidden;
-  color: #ff6a3c;
-  opacity: .3;
-  -webkit-mask-image: radial-gradient(120% 78% at 50% 18%, #000 34%, rgba(0, 0, 0, .5) 66%, transparent 92%);
-  mask-image: radial-gradient(120% 78% at 50% 18%, #000 34%, rgba(0, 0, 0, .5) 66%, transparent 92%);
-  pointer-events: none;
-  mix-blend-mode: screen;
-}
-
-.heroDitherField {
-  position: absolute;
-  top: -64px;
-  left: -64px;
-  width: calc(100% + 128px);
-  height: calc(100% + 128px);
-  animation: dither-step 6.4s steps(8, end) infinite;
-  will-change: transform;
 }
 
 .heroSheen {
@@ -97,14 +70,6 @@
   animation: sheen-drift 26s ease-in-out infinite alternate;
   pointer-events: none;
   will-change: transform;
-}
-
-@keyframes dither-step {
-  0% { transform: translate3d(0, 0, 0); }
-  25% { transform: translate3d(-8px, -8px, 0); }
-  50% { transform: translate3d(-16px, 8px, 0); }
-  75% { transform: translate3d(8px, 16px, 0); }
-  100% { transform: translate3d(0, 0, 0); }
 }
 
 @keyframes sheen-drift {
