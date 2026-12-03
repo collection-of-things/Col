@@ -116,7 +116,6 @@ const styles = `
   td.lib a { font-weight: 500; }
   .share { display: block; height: 3px; margin-top: 6px; background: var(--accent); border-radius: 2px; opacity: .8; }
   td.total { font-weight: 600; }
-  code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; }
   p.muted { color: var(--muted); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   footer { display: flex; justify-content: space-between; gap: 12px; margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
@@ -174,7 +173,7 @@ function renderTable(ranking: LibraryRank[], names: ReadonlyMap<string, string>)
     <td>${count(rank.events.get_library)}</td><td>${count(rank.events.get_component)}</td><td>${count(rank.events.render_component)}</td>
   </tr>`).join("");
   return `<div class="table"><table>
-    <thead><tr><th scope="col" class="rank"><span class="sr">#</span></th><th scope="col" class="lib">Library</th><th scope="col">Total</th><th scope="col">Page views</th><th scope="col">Link clicks</th><th scope="col"><code>get_library</code></th><th scope="col"><code>get_component</code></th><th scope="col"><code>render_component</code></th></tr></thead>
+    <thead><tr><th scope="col" class="rank"><span class="sr">#</span></th><th scope="col" class="lib">Library</th><th scope="col">Total</th><th scope="col">Page views</th><th scope="col">Link clicks</th><th scope="col">Library lookups</th><th scope="col">Component lookups</th><th scope="col">Previews</th></tr></thead>
     <tbody>${rows}</tbody></table></div>`;
 }
 
