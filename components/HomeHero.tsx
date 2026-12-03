@@ -1,11 +1,11 @@
 import { ArrowDown, ArrowRight } from "lucide-react";
+import { DitherImage } from "dither-kit";
 import { Image } from "@/components/Image";
 import { Link } from "@/components/Link";
 import { componentIndex } from "@/data/components";
 import { integrations } from "@/data/integrations";
 import { libraries } from "@/data/libraries";
 import { sponsors } from "@/data/sponsors";
-import { BayerField } from "./BayerField";
 import styles from "./HomePage.module.css";
 
 const componentCount = Object.values(componentIndex).reduce((total, list) => total + list.length, 0);
@@ -24,19 +24,16 @@ export function HomeHero() {
   return (
     <section className={styles.hero} aria-labelledby="home-title">
       <div className={styles.heroCard}>
-        <Image
-          src="/images/library-of-alexandria-wide-dither.webp"
+        {/* dither-kit paints the engraving's own pixels through an ordered-dither
+            matrix on a canvas, so the grain follows the artwork instead of a
+            pre-rendered plate. */}
+        <DitherImage
+          src="/images/library-of-alexandria-source.webp"
           alt=""
-          width={1680}
-          height={972}
-          sizes="100vw"
-          unoptimized
-          priority
+          cell={5}
+          focusY={0.28}
           className={styles.heroMedia}
         />
-        <div className={styles.heroDither} aria-hidden>
-          <BayerField id="hero-dither" className={styles.heroDitherField} />
-        </div>
         <div className={styles.heroSheen} aria-hidden />
         <div className={styles.heroFade} aria-hidden />
 
