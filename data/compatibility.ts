@@ -60,6 +60,7 @@ export const compatibility: LibraryCompatibility[] = [
   },
   { slug: "affectui", facts: [{ subject: "react", constraint: "19", status: "supported", evidence: "https://www.affectui.com/llms.txt" }] },
   { slug: "chartslibraryui", facts: [{ subject: "react", constraint: "18 or 19", status: "supported", evidence: "https://chartslibraryui.com/docs" }] },
+  { slug: "accessible-astro-components", facts: [{ subject: "astro", constraint: "5, 6 or 7", status: "supported", evidence: "https://registry.npmjs.org/accessible-astro-components/5.9.0" }] },
   {
     slug: "ant-design",
     facts: [
