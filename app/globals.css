@@ -1540,20 +1540,6 @@ html .library-page-shell, .lib-menu { --ring: var(--lib-focus); --sidebar-ring: 
 html .library-page-shell :focus-visible { outline-color: var(--lib-focus) !important; }
 
 /* ---- Notice on the directory: neutral, lifted card ---- */
-body:has(.library-page-shell) .site-notice {
-  left: auto; right: 16px; bottom: 16px; max-width: 420px; padding: 14px 16px;
-  border: 0; border-radius: 14px; background: var(--lib-surface); color: var(--lib-text); box-shadow: var(--lib-depth-3);
-}
-body:has(.library-page-shell) .site-notice > div { flex-direction: column; align-items: flex-start; gap: 12px; }
-body:has(.library-page-shell) .site-notice h2 { font-size: 14px; }
-body:has(.library-page-shell) .site-notice p { color: var(--lib-text-2); font-size: 13px; line-height: 1.45; }
-body:has(.library-page-shell) .site-notice-cta {
-  min-height: 32px; height: 32px; padding: 0 12px; border-radius: 9px;
-  background: var(--lib-text) !important; color: var(--lib-bg) !important; font-size: 12.5px;
-}
-body:has(.library-page-shell) .site-notice-close { min-height: 32px; color: var(--lib-text-2); font-size: 12.5px; text-decoration: none; }
-body:has(.library-page-shell) .site-notice-close:hover { color: var(--lib-text); }
-
 @media (max-width: 760px) {
   .library-page-shell .directory-results-pane { padding: 16px 16px 120px; border-radius: 0; box-shadow: none; }
   .library-page-shell .dir-search, html .library-page-shell .dir-search:focus-within { width: 100%; }
@@ -2867,3 +2853,79 @@ a.pg-row:hover .pg-row-arrow { color: var(--lib-text); transform: translate(1px,
 .pg-foot a:hover { text-decoration-color: currentColor; }
 
 @media (max-width: 700px) { .pg { padding: 28px 16px 64px; } }
+
+/* ---- Full-bleed homepage: no sidebar, top-bar navigation, smooth scroll ---- */
+html .app-frame.library-page-shell[data-sidebar="full"] {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: var(--site-header-height) minmax(0, 1fr);
+}
+
+html .app-frame.library-page-shell[data-sidebar="full"] .app-frame-panel {
+  grid-column: 1;
+  grid-row: 2;
+  margin-top: 0;
+  border-radius: 0;
+  box-shadow: none;
+  scroll-behavior: smooth;
+  scroll-padding-top: 16px;
+}
+
+html .app-frame.library-page-shell[data-sidebar="full"] .site-header-inner {
+  background: #0b0b0c;
+}
+
+html.light .app-frame.library-page-shell[data-sidebar="full"] .site-header-inner {
+  background: #0b0b0c;
+}
+
+/* The homepage header stays dark in light mode, so flip the chrome tokens it reads. */
+html.light .site-header-home {
+  --lib-bg: #0b0b0c;
+  --lib-panel: #0b0b0c;
+  --lib-surface: #171310;
+  --lib-text: #fff;
+  --lib-text-2: rgba(255, 255, 255, .72);
+  --lib-text-3: rgba(255, 255, 255, .52);
+  --lib-field: rgba(255, 255, 255, .07);
+  --lib-field-hover: rgba(255, 255, 255, .12);
+  --lib-line: rgba(255, 255, 255, .12);
+  --lib-edge: rgba(255, 255, 255, .1);
+}
+
+html.light .site-header-home .site-brand-mark {
+  filter: none;
+}
+
+@media (min-width: 1024px) {
+  html .app-frame.library-page-shell[data-sidebar="full"] > .site-header {
+    display: block;
+  }
+
+  .site-header-home .site-header-links {
+    display: flex;
+    gap: 22px;
+    margin: 0 auto 0 32px;
+  }
+
+  .site-header-home .site-header-link {
+    padding: 0;
+    color: rgba(255, 255, 255, .7);
+    font-size: 13.5px;
+  }
+
+  .site-header-home .site-header-link:hover,
+  .site-header-home .site-header-link:focus-visible,
+  .site-header-home .site-header-link[aria-current="page"] {
+    color: #fff;
+  }
+
+  html.light .site-header-home .site-header-link {
+    color: rgba(255, 255, 255, .7);
+  }
+
+  html.light .site-header-home .site-header-link:hover,
+  html.light .site-header-home .site-header-link:focus-visible,
+  html.light .site-header-home .site-header-link[aria-current="page"] {
+    color: #fff;
+  }
+}
