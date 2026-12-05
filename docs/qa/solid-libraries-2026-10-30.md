@@ -1,6 +1,6 @@
 # Solid library expansion verification — 30 October 2026
 
-This report accompanies [issue #69](https://git.cafe/collection-of-devs/col/issues/69). All ten libraries have distinct website and MCP records and the selected source-backed examples below. Their `data/solid-libraries/<slug>/coverage.json` inventories distinguish these examples from navigation-derived component links: three per library are indexed and renderable; the inventories are not a claim of exhaustive preview support. Each library's README, source records and lockfile give the pinned revisions and rebuild instructions.
+This report accompanies [issue #69](https://github.com/collection-of-things/Col/issues/69). All ten libraries have distinct website and MCP records and the selected source-backed examples below. Their `data/solid-libraries/<slug>/coverage.json` inventories distinguish these examples from navigation-derived component links: three per library are indexed and renderable; the inventories are not a claim of exhaustive preview support. Each library's README, source records and lockfile give the pinned revisions and rebuild instructions.
 
 | Library | Solid runtime used for previews | Verified, renderable examples | Documented links inventoried |
 | --- | --- | --- | ---: |

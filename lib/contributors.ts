@@ -11,7 +11,7 @@ type PullRequest = Schema.Schema.Type<typeof PullRequest>;
 
 export type Contributor = Profile;
 
-/** Retain Luneri, whose merged git.cafe PRs #36 and #38 are absent from GitHub's PR list. */
+/** Retain Luneri, whose merged PRs #36 and #38 are absent from GitHub's pull request list. */
 const HISTORIC_CONTRIBUTORS: readonly Contributor[] = [
   {
     key: "itsluneri",

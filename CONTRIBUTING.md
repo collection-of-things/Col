@@ -4,8 +4,8 @@ Thanks for helping make UI libraries easier to discover.
 
 ## Before you start
 
-- Col is maintained on [git.cafe](https://git.cafe/collection-of-devs/col). Open issues and pull requests there.
-- Search existing [issues](https://git.cafe/collection-of-devs/col/issues) and [pull requests](https://git.cafe/collection-of-devs/col/pulls).
+- Col is maintained on [GitHub](https://github.com/collection-of-things/Col). Open issues and pull requests there.
+- Search existing [issues](https://github.com/collection-of-things/Col/issues) and [pull requests](https://github.com/collection-of-things/Col/pulls).
 - For a library request, feature request, or bug report, include the details the [README](README.md#request-something) lists.
 - Keep each issue and pull request focused on one outcome.
 - For a major feature, redesign, or new dependency, open an issue and get Screen's agreement before implementation.
@@ -13,7 +13,7 @@ Thanks for helping make UI libraries easier to discover.
 ## Local setup
 
 ```bash
-git clone https://git.cafe/collection-of-devs/col Col
+git clone https://github.com/collection-of-things/Col.git
 cd Col
 bun install
 bun run dev
@@ -79,13 +79,13 @@ Integrations live in [`data/integrations.ts`](data/integrations.ts). [CONTEXT.md
 
 ## Media and large files
 
-git.cafe copies `main` to GitHub, and Vercel deploys from GitHub. git.cafe can send at most 16 MiB of new Git data to GitHub in one push. A larger merge never reaches GitHub, and git.cafe does not report why. GitHub warns at 50 MiB per file and blocks files over 100 MiB.
+Vercel deploys from GitHub. GitHub warns at 50 MiB per file and blocks files over 100 MiB.
 
-Col's limits leave room under that: **5 MB per file and 10 MB of new data per pull request.**
+Col's limits leave room under those: **5 MB per file and 10 MB of new data per pull request.**
 
 - **Agents:** these limits are hard. Before committing media, convert it to a web format (below) and rerun the size check until every file and the pull request are within the limits. Tell the user which files you converted and their sizes before and after.
 - **Contributors:** if a file or your pull request is over the limit, convert the media to a web format before submitting. A pull request over the limit is held until its media is reduced.
-- Leave Git LFS off: git.cafe's GitHub sync does not support LFS files.
+- Leave Git LFS off: Col does not use LFS files.
 
 Use web versions of media:
 
@@ -97,7 +97,7 @@ Use web versions of media:
 
 Link to the official source instead of committing a copy when the page only needs to reference it.
 
-Before submitting, check the largest new files and total size against the pull request's target branch. For a pull request targeting git.cafe `main`:
+Before submitting, check the largest new files and total size against the pull request's target branch. For a pull request targeting `main`:
 
 ```bash
 git fetch origin main
@@ -146,6 +146,6 @@ Agents must read `AGENTS.md` and this guide before changing the repository, and 
 
 ## Deploys
 
-Vercel deploys from [`collection-of-things/Col`](https://github.com/collection-of-things/Col), a GitHub mirror kept in step with git.cafe by git.cafe's GitHub sync. Do not open pull requests on the mirror. Submit changes through a git.cafe pull request; only Screen merges into `main`. Do not push directly to `main` or force-push without Screen's approval.
+Vercel deploys from [`collection-of-things/Col`](https://github.com/collection-of-things/Col). Open pull requests on that repository; only Screen merges into `main`. Do not push directly to `main` or force-push without Screen's approval.
 
 Reviewers may request metadata corrections, a smaller scope, accessibility fixes, or links to official sources before merging.
