@@ -82,7 +82,7 @@ export const componentIndex: ComponentIndex = {
     { name: "Accordion", verifiedAt: "2026-12-08", url: "https://ui.full.dev/components/accordion" },
     { name: "Alert Dialog", verifiedAt: "2026-12-08", url: "https://ui.full.dev/components/alert-dialog" },
     { name: "Button", verifiedAt: "2026-12-08", url: "https://ui.full.dev/components/button" },
-    { name: "Command", verifiedAt: "2026-12-08", url: "https://ui.full.dev/components/command" },
+    { name: "Command", aliases: ["command palette"], verifiedAt: "2026-12-08", url: "https://ui.full.dev/components/command" },
     { name: "Dialog", verifiedAt: "2026-12-08", url: "https://ui.full.dev/components/dialog" },
     { name: "Table", verifiedAt: "2026-12-08", url: "https://ui.full.dev/components/table" },
   ],
@@ -208,7 +208,7 @@ export const componentIndex: ComponentIndex = {
   ],
   "spell-ui": [
     { name: "Badge", verifiedAt: "2026-12-08", url: "https://spell.sh/docs/badge" },
-    { name: "Kbd", verifiedAt: "2026-12-08", url: "https://spell.sh/docs/kbd" },
+    { name: "Kbd", aliases: ["keyboard shortcuts"], verifiedAt: "2026-12-08", url: "https://spell.sh/docs/kbd" },
     { name: "Marquee", verifiedAt: "2026-12-08", url: "https://spell.sh/docs/marquee" },
     { name: "QR Code", verifiedAt: "2026-12-08", url: "https://spell.sh/docs/qr-code" },
     { name: "Copy Button", verifiedAt: "2026-12-08", url: "https://spell.sh/docs/copy-button" },
