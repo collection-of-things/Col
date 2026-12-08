@@ -485,7 +485,7 @@ export const libraries: Library[] = [
     slug: "primevue",
     description:
       "A large UI component suite for Vue with more than 90 components, plus ready-made themes and blocks.",
-    url: "https://primevue.org",
+    url: "https://primevue.dev",
     category: "Component Library",
     stacks: ["Vue", "TypeScript"],
     useCases: ["Dashboards", "Rapid Prototyping"],
