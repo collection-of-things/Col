@@ -180,7 +180,8 @@ export function HeroSearch() {
       const top = Math.max(bar?.bottom ?? stageRect.top, 0) + (window.innerWidth > 760 ? LIFT_GAP_WIDE : LIFT_GAP_NARROW);
       // On the hero the card fills the screen; as the search opens it slides down to make room for the bar.
       // That slide moves the field too, so take off whatever of it is still to come: the card ends right under the
-      // top bar's box, and once it has slid the rect already includes it.
+      // top bar's box, and once it has slid the rect already includes it. On touch screens the bar is always
+      // shown and the card already starts under it, so the drop is 0.
       const panel = element.closest<HTMLElement>(".app-frame[data-home] .app-frame-panel");
       const header = document.querySelector<HTMLElement>(".topbar");
       const drop = panel && header ? Math.max(0, header.offsetHeight - panel.getBoundingClientRect().top) : 0;

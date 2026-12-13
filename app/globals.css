@@ -2920,16 +2920,19 @@ html[data-search-handoff]::view-transition-group(col-search) { z-index: 3; }
   html .app-frame .directory-search-row > :not(.directory-hero-search) { grid-column: 3; justify-self: start; }
 }
 
-/* Home: no top bar until the hero search lifts. It then drops in, and the brand is the way back to the hero.
-   Keyboard users tabbing into it get it back too (:focus-within), and hovering the top strip reveals it for
-   pointer and touch (:hover), so its menu and theme control stay reachable. */
+/* Home: on pointer screens, no top bar until the hero search lifts. It then drops in, and the brand is the way
+   back to the hero. Keyboard users tabbing into it get it back too (:focus-within), and hovering the top strip
+   reveals it (:hover), so its menu and theme control stay reachable. Touch screens have no hover, so they keep
+   the bar from the start (below). */
 .topbar[data-home] { position: absolute; inset: 0 0 auto; }
 .topbar[data-home] .topbar-glass { transition: translate .9s cubic-bezier(.16, 1, .3, 1) .18s, opacity .5s ease .18s; }
-html:not([data-hero-search]):not([data-search-handoff]) .topbar[data-home]:not(:focus-within):not(:hover) .topbar-glass { translate: 0 calc(-100% - var(--topbar-gap, 12px) - 8px); opacity: 0; pointer-events: none; transition-delay: 0s; }
+@media (hover: hover) {
+  html:not([data-hero-search]):not([data-search-handoff]) .topbar[data-home]:not(:focus-within):not(:hover) .topbar-glass { translate: 0 calc(-100% - var(--topbar-gap, 12px) - 8px); opacity: 0; pointer-events: none; transition-delay: 0s; }
+}
 @media (prefers-reduced-motion: reduce) { .topbar[data-home] .topbar-glass { transition: none; } }
 
 /* Home: the card fills the whole screen, floating on the same gutter on every side so all four
-   corners read the same. When the search opens it slides down by the bar's height
+   corners read the same. When the search opens (or the bar is revealed) it slides down by the bar's height
    (the bar drops into the space it leaves), so the hero turns into the site's frame before it hands off. */
 html .app-frame.library-page-shell[data-home] { grid-template-rows: var(--topbar-gap) minmax(0, 1fr); }
 html .app-frame[data-home] .app-frame-panel {
@@ -2937,7 +2940,14 @@ html .app-frame[data-home] .app-frame-panel {
   margin-bottom: var(--topbar-gap); border-radius: var(--frame-radius);
   transition: translate .9s cubic-bezier(.16, 1, .3, 1), border-radius .9s cubic-bezier(.16, 1, .3, 1);
 }
-html:is([data-hero-search], [data-search-handoff]) .app-frame[data-home] .app-frame-panel { translate: 0 var(--home-drop); }
+@media (hover: hover) {
+  html:is([data-hero-search], [data-search-handoff]) .app-frame[data-home] .app-frame-panel,
+  html .app-frame[data-home]:has(.topbar:is(:focus-within, :hover)) .app-frame-panel { translate: 0 var(--home-drop); }
+}
+/* Touch: the bar's row is reserved up front, so the card starts under it and never slides. */
+@media (hover: none) {
+  html .app-frame.library-page-shell[data-home] { grid-template-rows: calc(var(--topbar-h) + var(--topbar-gap) * 2) minmax(0, 1fr); }
+}
 @media (prefers-reduced-motion: reduce) { html .app-frame[data-home] .app-frame-panel { transition: none; } }
 
 /* Directory search row: no highlight ring. The caret shows focus, and the "Active" label shows filters are on. */
@@ -2947,5 +2957,3 @@ html .app-frame .directory-search-row .directory-filter-trigger[data-active] { b
 html.light .app-frame .directory-search-row .directory-filter-trigger[data-active] { box-shadow: inset 0 0 0 1px rgba(0,0,0,.08), 0 14px 36px rgba(0,0,0,.08); }
 html .directory-hero-search input:focus, html .directory-hero-search input:focus-visible { outline: none; box-shadow: none; }
 html .app-frame .directory-search-row .directory-filter-trigger:focus:not(:focus-visible) { outline: none; }
-html .app-frame[data-home]:has(.topbar:focus-within) .app-frame-panel { translate: 0 var(--home-drop); }
-html .app-frame[data-home]:has(.topbar:hover) .app-frame-panel { translate: 0 var(--home-drop); }
