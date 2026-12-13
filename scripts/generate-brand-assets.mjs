@@ -24,7 +24,7 @@ const icon = (inset, radius = 0) => Buffer.from(`<svg xmlns="http://www.w3.org/2
 await writeFile(path("public/icon.svg"), icon(4));
 await sharp(icon(12)).resize(180, 180).png().toFile(path("public/apple-icon.png"));
 
-// README logo: git.cafe ignores <picture> color-scheme sources, so one tile must read on light and dark pages.
+// README logo: one tile must read on light and dark pages.
 await sharp(icon(24, 28)).resize(256, 256).png().toFile(path("public/brand/col-readme-icon.png"));
 
 // ICO directory with real 16, 32 and 48 px PNG entries; no additional dependency.

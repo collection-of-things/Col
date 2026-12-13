@@ -94,9 +94,9 @@ Never force-push without Screen's approval.
 
 ## Git and hosting
 
-- git.cafe (`https://git.cafe/collection-of-devs/col`) is the source of truth for code and pull requests. Push branches and open pull requests there with the `cafe` CLI. Use the remote that points to `git.cafe/collection-of-devs/col` (`origin` in this checkout).
-- Vercel deploys from the GitHub mirror `collection-of-things/Col`. git.cafe's built-in GitHub sync keeps it in step with git.cafe. Do not push to or open pull requests on the mirror. Submit changes through git.cafe pull requests and leave merging to Screen.
-- Site code reads repository URLs from `lib/repo.ts` and its API through `lib/git-cafe.ts`. Do not hard-code repository URLs.
+- GitHub ([`collection-of-things/Col`](https://github.com/collection-of-things/Col)) is the source of truth for code, issues, and pull requests. Push branches and open pull requests there (`origin` in this checkout).
+- Vercel deploys from that repository. Leave merging to Screen.
+- Site code reads repository URLs from `lib/repo.ts` and GitHub API data through `lib/git-cafe.ts`. Do not hard-code repository URLs.
 
 
 ## Framework

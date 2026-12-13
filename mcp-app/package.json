@@ -9,9 +9,9 @@
     "start": "node server.ts"
   },
   "dependencies": {
-    "@babel/parser": "7.28.5",
-    "@modelcontextprotocol/server": "2.3.0",
-    "zod": "4.6.5"
+    "@babel/parser": "8.1.2",
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "4.6.7"
   },
   "engines": {
     "node": ">=24.22.1 <25"

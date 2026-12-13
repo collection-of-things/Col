@@ -78,7 +78,7 @@ Requires Node.js 24.22.1+ (below 25) and [Bun](https://bun.sh). The site builds
 with Bun and runs on Node.
 
 ```sh
-git clone https://git.cafe/collection-of-devs/col Col
+git clone https://github.com/collection-of-things/Col.git
 cd Col
 bun install
 bun run dev
@@ -106,6 +106,18 @@ The MCP tools and component previews run as a standalone service in [`mcp-app/`]
 
 To host the service yourself, deploy `mcp-app/` anywhere Node 24 runs — [`mcp-app/Dockerfile`](mcp-app/Dockerfile) builds a self-contained image (Railway: set the Dockerfile path to `mcp-app/Dockerfile` with the repository root as the build context, and the healthcheck path to `/health`). Set `COL_MCP_ORIGIN` on the site to the service URL and configure `COL_MCP_ALLOWED_ORIGINS` as needed for requests with additional origins.
 
+### Library usage counts
+
+The MCP service can count how often each library is used: successful `get_library`, `get_component` and `render_component` calls (source `mcp`), plus library page views and official-link clicks that the site forwards through `/api/usage` (source `web`). It stores only daily totals per library, source and event. Nothing about the caller or their query is kept. To turn it on, set `COL_USAGE_DB` on the service to a SQLite file on a persistent volume (for example `/data/usage.db`), and set the same random `COL_USAGE_TOKEN` on both the service and the site.
+
+To see the counts, open `$COL_MCP_ORIGIN/dashboard` (for Col, https://col-production.up.railway.app/dashboard) and sign in with `COL_USAGE_TOKEN`. It shows totals, uses per day and the per-library ranking for the last 7, 30 or 90 days. Serve it over HTTPS (Railway does): the session cookie is `Secure`, so browsers drop it over plain HTTP except on `localhost`. Signing in lasts 30 days; changing the token signs every browser out. Scripts can read the same ranking as JSON:
+
+```bash
+curl -H "Authorization: Bearer $COL_USAGE_TOKEN" "$COL_MCP_ORIGIN/usage?days=7,30"
+```
+
+It returns libraries ranked by total uses for each window, with `mcp`, `web` and per-event counts.
+
 ## Deploy the site
 
 The site deploys to Cloudflare Workers as the `col` Worker ([`wrangler.jsonc`](wrangler.jsonc)). It uses the Workers static assets and Images bindings, which need no setup.
@@ -116,9 +128,9 @@ The site deploys to Cloudflare Workers as the `col` Worker ([`wrangler.jsonc`](w
 
 ## Contribute
 
-Code, issues, and pull requests live on [git.cafe](https://git.cafe/collection-of-devs/col). Read [CONTRIBUTING.md](CONTRIBUTING.md) before adding libraries, components, or code.
+Code, issues, and pull requests live on [GitHub](https://github.com/collection-of-things/Col). Read [CONTRIBUTING.md](CONTRIBUTING.md) before adding libraries, components, or code.
 
-Check existing [issues](https://git.cafe/collection-of-devs/col/issues) first, then [open one](https://git.cafe/collection-of-devs/col/issues/new) per request:
+Check existing [issues](https://github.com/collection-of-things/Col/issues) first, then [open one](https://github.com/collection-of-things/Col/issues/new) per request:
 
 - **Library:** name, official URL, supported frameworks, and what it offers.
 - **Feature:** the problem and the result you expect.

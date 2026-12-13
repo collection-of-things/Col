@@ -1,6 +1,6 @@
 # Solid 2 and Quoin verification — 2026-10-28
 
-Issue: [#68](https://git.cafe/collection-of-devs/col/issues/68).
+Issue: [#68](https://github.com/collection-of-things/Col/issues/68).
 
 ## Official styling restoration
 
