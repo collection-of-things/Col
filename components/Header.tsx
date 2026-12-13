@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname } from "@/hooks/use-pathname";
 import { Link } from "@/components/Link";
 import { Menu, X } from "lucide-react";
-import { BrandLink, RepoStars, useRepoStars } from "./SiteChrome";
+import { BrandLink, RepoStars, SiteSearch, useRepoStars } from "./SiteChrome";
 import { Icons, type IconComponent } from "./MaskIcon";
 import { ThemeToggle } from "./ThemeToggle";
 import packageJson from "../package.json";
@@ -24,9 +24,17 @@ const isActive = (pathname: string, href: string) =>
   href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 
 /**
+ * Whether the route renders its own search field (hero, directory, docs). Every
+ * other route gets the site search in the top bar, so the `/` and Ctrl/Cmd+K
+ * shortcuts always have a field to focus.
+ */
+const hasPageSearch = (pathname: string) =>
+  ["/", "/libraries", "/integrations", "/components"].includes(pathname) || /^\/(docs|mcp)(\/|$)/.test(pathname);
+
+/**
  * The flat top bar every route shares: brand and version, the site links with an
- * underlined active link, repo stars, and the theme toggle. Narrower screens fold
- * the links into a menu panel.
+ * underlined active link, site search on routes without their own field, repo
+ * stars, and the theme toggle. Narrower screens fold the links into a menu panel.
  */
 export function Header() {
   const pathname = usePathname();
@@ -106,6 +114,7 @@ export function Header() {
         </nav>
 
         <div className="topbar-actions">
+          {!hasPageSearch(pathname) && <SiteSearch className="site-header-search topbar-search" />}
           <RepoStars stars={stars} className="site-header-repo topbar-repo" />
           <ThemeToggle />
           <button

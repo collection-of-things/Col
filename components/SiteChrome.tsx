@@ -118,8 +118,8 @@ export function SearchField({ value, onChange, placeholder, label, className = "
 
 /**
  * Site search with a quick-results dropdown covering libraries and
- * integrations. The docs pages render it; directories have their own
- * in-place SearchField instead.
+ * integrations. The docs pages render it, and the top bar does on routes with
+ * no search of their own; directories have their own in-place SearchField instead.
  */
 export function SiteSearch({ className = "" }: { className?: string }) {
   const pathname = usePathname();
