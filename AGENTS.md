@@ -19,7 +19,7 @@ Never force-push without Screen's approval.
 ## Git and hosting
 
 - GitHub ([`collection-of-things/Col`](https://github.com/collection-of-things/Col)) is the source of truth for code, issues, and pull requests. Push branches and open pull requests there (`origin` in this checkout).
-- The site deploys to Cloudflare Workers with `bun run deploy`. Leave merging to Screen.
+- Cloudflare Workers Builds deploys the site from `main`, so a merge goes live. `bun run deploy` also deploys to production by hand. Leave merging to Screen.
 - Site code reads repository URLs from `lib/repo.ts` and GitHub API data through `lib/git-cafe.ts`. Do not hard-code repository URLs.
 
 ## Framework

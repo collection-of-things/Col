@@ -146,6 +146,6 @@ Agents must read `AGENTS.md` before changing the repository, follow the parts of
 
 ## Deploys
 
-The site deploys to Cloudflare Workers with `bun run deploy` (see [Deploy the site](README.md#deploy-the-site)). Open pull requests on [`collection-of-things/Col`](https://github.com/collection-of-things/Col); only Screen merges into `main`. Do not push directly to `main` or force-push without Screen's approval.
+Cloudflare Workers Builds deploys the site from `main`. [Deploy the site](README.md#deploy-the-site) covers deploying by hand. Open pull requests on [`collection-of-things/Col`](https://github.com/collection-of-things/Col); only Screen merges into `main`. Do not push directly to `main` or force-push without Screen's approval.
 
 Reviewers may request metadata corrections, a smaller scope, accessibility fixes, or links to official sources before merging.
