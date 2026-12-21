@@ -5,7 +5,6 @@ import nunitoLatin from "@fontsource-variable/nunito/files/nunito-latin-wght-nor
 import { siteHead } from "@/lib/site";
 import { AppFrame } from "@/components/AppFrame";
 import { NotFound } from "@/components/NotFound";
-import { SiteNotice } from "@/components/SiteNotice";
 import appCss from "../globals.css?url";
 
 /** Applies the saved or system theme before first paint. */
@@ -34,7 +33,7 @@ export const Route = createRootRoute({
   notFoundComponent: NotFound,
 });
 
-/** The document every page shares, including 404s: the app frame and the site notice. */
+/** The document every page shares, including 404s: the app frame. */
 function RootDocument({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
@@ -44,7 +43,6 @@ function RootDocument({ children }: { children: ReactNode }) {
       </head>
       <body className="min-h-screen font-sans">
         <AppFrame>{children}</AppFrame>
-        <SiteNotice />
         <Scripts />
       </body>
     </html>
