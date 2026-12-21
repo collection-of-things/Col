@@ -79,7 +79,7 @@ Integrations live in [`data/integrations.ts`](data/integrations.ts). [CONTEXT.md
 
 ## Media and large files
 
-Vercel deploys from GitHub. GitHub warns at 50 MiB per file and blocks files over 100 MiB.
+GitHub warns at 50 MiB per file and blocks files over 100 MiB.
 
 Col's limits leave room under those: **5 MB per file and 10 MB of new data per pull request.**
 
@@ -142,10 +142,10 @@ In the description, explain what changed, why it changed, and how it was verifie
 
 Screen is the only person who merges pull requests for now. Contributors submit changes for review and leave merging to Screen.
 
-Agents must read `AGENTS.md` and this guide before changing the repository, and complete the applicable PR template checks before submitting work.
+Agents must read `AGENTS.md` before changing the repository, follow the parts of this guide that cover their change, and complete the applicable PR template checks before submitting work.
 
 ## Deploys
 
-Vercel deploys from [`collection-of-things/Col`](https://github.com/collection-of-things/Col). Open pull requests on that repository; only Screen merges into `main`. Do not push directly to `main` or force-push without Screen's approval.
+Cloudflare Workers Builds deploys the site from `main`. [Deploy the site](README.md#deploy-the-site) covers deploying by hand. Open pull requests on [`collection-of-things/Col`](https://github.com/collection-of-things/Col); only Screen merges into `main`. Do not push directly to `main` or force-push without Screen's approval.
 
 Reviewers may request metadata corrections, a smaller scope, accessibility fixes, or links to official sources before merging.
