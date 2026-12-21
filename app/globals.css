@@ -1542,7 +1542,11 @@ html .library-page-shell .dir-segment[data-value="1"] .dir-segment-pill { transf
   column-gap: 16px;
   min-height: 64px;
   padding: 12px 12px 12px 14px;
+  border-radius: 14px;
+  background: var(--lib-surface);
   color: var(--lib-text);
+  box-shadow: var(--lib-depth-2);
+  transition: transform 260ms cubic-bezier(.32,.72,0,1), box-shadow 260ms ease;
 }
 .lib-row-logo { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--lib-field); box-shadow: var(--lib-depth-1); }
 :root { --lib-new-accent: #fffff0; --lib-new-ink: #202020; }
@@ -1569,16 +1573,17 @@ html.light .lib-card > .new-addition-label { --lib-new-accent: #fffff0; --lib-ne
 }
 .lib-row-actions > .new-addition-label { margin-right: 8px; }
 .ld-side-card > .new-addition-label { position: absolute; top: 12px; right: 12px; z-index: 1; pointer-events: none; }
-/* The label's expiry also removes the tint, including on pages left open. Only grid cards are tinted: list rows and the
-   library page's side block are unframed, so their "New additions" label alone marks them. */
-html .app-frame .lib-card:has(> .new-addition-label) {
+/* The label's expiry also removes the tint, including on pages left open. */
+html .app-frame :is(.lib-card, .lib-row, .ld-side-card):has(> .new-addition-label),
+html .app-frame .lib-row:has(.lib-row-actions > .new-addition-label) {
   background: color-mix(in srgb, var(--lib-new-accent) 9%, var(--lib-surface));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lib-new-accent) 28%, transparent), var(--lib-depth-2);
 }
 html .app-frame .lib-card:has(> .new-addition-label):hover {
   background: color-mix(in srgb, var(--lib-new-accent) 12%, var(--lib-surface-hover));
 }
-html .app-frame .lib-card:has(> .new-addition-label):has(.lib-card-name:focus-visible) {
+html .app-frame .lib-card:has(> .new-addition-label):has(.lib-card-name:focus-visible),
+html .app-frame .lib-row:has(.lib-row-actions > .new-addition-label):has(.lib-row-name:focus-visible) {
   outline: 2px solid var(--lib-focus); outline-offset: 2px;
 }
 .lib-row-id { display: grid; min-width: 0; line-height: 1.25; }
@@ -1590,16 +1595,15 @@ html .app-frame .lib-card:has(> .new-addition-label):has(.lib-card-name:focus-vi
 .lib-row-tags { display: flex; align-items: center; justify-content: flex-end; gap: 4px; }
 .lib-tag { display: inline-flex; align-items: center; gap: 3px; height: 22px; padding: 0 8px; border-radius: 7px; background: var(--lib-field); color: var(--lib-text-2); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
 .lib-tag-link { position: relative; z-index: 1; text-decoration: none; }
-.lib-tag-link:hover { color: var(--lib-text); }
+.lib-tag-link:hover { color: var(--lib-text); background: var(--lib-field-hover); }
 .lib-tag-link svg { width: 11px; height: 11px; }
 .lib-tag-more { color: var(--lib-text-3); }
 .lib-row-actions { position: relative; z-index: 1; display: flex; align-items: center; gap: 2px; }
 .lib-row-action { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; color: var(--lib-text-3); transition: background-color 160ms ease, color 160ms ease; }
-.lib-row-action:hover { color: var(--lib-text); }
+.lib-row-action:hover { background: var(--lib-hover); color: var(--lib-text); }
 .lib-row-action svg { width: 16px; height: 16px; }
 .lib-row-action.library-save[aria-pressed="true"] { color: #e5484d; }
-/* List rows are separated by hairlines (see .lib-row::before), so the list has no gap. */
-html .app-frame .directory-gallery:has(.lib-row) { gap: 0; }
+html .library-page-shell .directory-gallery:has(.lib-row) { gap: 8px; }
 @media (max-width: 1023px) {
   .lib-row { grid-template-columns: 36px minmax(0, 1fr) auto; row-gap: 8px; }
   .lib-row-desc { grid-column: 2 / 4; white-space: normal; }
@@ -1700,9 +1704,8 @@ html .library-page-shell .library-grid-card:hover::before { transform: scale(1.0
 html .library-page-shell .library-card-image img { transition: transform 460ms cubic-bezier(.32,.72,0,1); }
 html .library-page-shell .library-grid-card:hover .library-card-image img { transform: scale(1.04); }
 
-/* List rows are plain: no fill or frame, just a hairline underneath. */
 .lib-row, .lib-row:hover { isolation: isolate; background: transparent; box-shadow: none; transform: none; }
-.lib-row::before, .lib-row:hover::before { background: transparent; box-shadow: inset 0 -1px 0 var(--lib-line); transform: none; }
+.lib-row:hover::before { transform: scale(1.012, 1.04); background: var(--lib-surface-hover); }
 
 /* ---- Save heart: calm fade, no pop, no frosted glass ---- */
 html .library-page-shell .directory-section .library-grid-save,
@@ -1905,9 +1908,10 @@ html .app-frame .lib-card .lib-card-media img { border-radius: 0; }
 .lib-card-save[aria-pressed="true"] { color: #ff6b70; }
 @media (hover: none) { .lib-card-save { opacity: 1; } }
 
-/* List rows: hover changes text colour only. */
+/* List rows: the card edge tightens on hover; the row itself does not scale. */
 .lib-row, .lib-row:hover { transform: none; }
-.lib-row:hover :is(.lib-row-desc, .lib-row-host) { color: var(--lib-text); }
+.lib-row::before { transition: background-color 180ms ease, box-shadow 180ms ease; }
+.lib-row:hover::before { transform: none; box-shadow: inset 0 1px 0 var(--lib-highlight), 0 0 0 1px var(--lib-pill-edge), 0 2px 6px rgba(0,0,0,.22); }
 
 /* ---- Docs inside the frame ---- */
 .app-frame .docs-sidebar { padding: 0; background: transparent; }
@@ -2103,7 +2107,7 @@ html .app-frame .dir-toolbar-controls { margin-left: auto; }
   border-radius: 9px; color: var(--lib-text-3); font-size: 13px; font-weight: 600; text-decoration: none;
   transition: color 160ms ease, background-color 160ms ease;
 }
-.ld-back:hover { color: var(--lib-text); }
+.ld-back:hover { color: var(--lib-text); background: var(--lib-hover); }
 .ld-back svg { width: 15px; height: 15px; transition: transform 240ms var(--frame-ease); }
 .ld-back:hover svg { transform: translateX(-2px); }
 
@@ -2125,9 +2129,9 @@ html .app-frame .dir-toolbar-controls { margin-left: auto; }
 .ld-section { margin-top: 36px; }
 .ld-section h2 { margin-bottom: 12px; color: var(--lib-text); font-size: 15px; font-weight: 800; }
 .ld-section-note { margin: -6px 0 12px; color: var(--lib-text-3); font-size: 13px; }
-/* Pricing, community-collection and API-key notices under the description: plain text with an icon, no box. */
+/* Pricing, community-collection and API-key notices under the description, in the same chip language as the facts. */
 .ld-notices { display: grid; gap: 8px; max-width: 64ch; margin-top: 16px; }
-.ld-notice { display: flex; align-items: flex-start; gap: 10px; margin: 0; color: var(--lib-text-2); font-size: 13.5px; line-height: 1.55; }
+.ld-notice { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--lib-chip); color: var(--lib-text-2); font-size: 13.5px; line-height: 1.55; }
 .ld-notice svg { flex-shrink: 0; width: 16px; height: 16px; margin-top: 2px; color: var(--lib-text); }
 .ld-notice strong { color: var(--lib-text); font-weight: 700; }
 .ld-notice a { color: var(--lib-text); font-weight: 600; text-underline-offset: 3px; }
@@ -2205,16 +2209,16 @@ html .app-frame .dir-toolbar-controls { margin-left: auto; }
   display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; border-radius: 9px;
   color: var(--lib-text-3); font-size: 12.5px; font-weight: 700; transition: color 160ms ease, background-color 160ms ease;
 }
-.ld-prompt-toggle:hover { color: var(--lib-text); }
+.ld-prompt-toggle:hover { color: var(--lib-text); background: var(--lib-hover); }
 .ld-prompt-toggle svg { width: 14px; height: 14px; transition: transform 320ms var(--frame-ease); }
 .ld-prompt[data-expanded="true"] .ld-prompt-toggle svg { transform: rotate(180deg); }
 
-/* Related libraries, integrations and connectors: plain rows with a hairline between them, one list per group, side by side when there is room. */
-.ld-related { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px 32px; }
+/* Related libraries, integrations and connectors: one list card per group, side by side when there is room. */
+.ld-related { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
 .ld-related-title { margin: 0 0 10px; color: var(--lib-text-3); font-size: 13px; font-weight: 600; }
-.ld-related-list { margin: 0; padding: 0; list-style: none; }
-.ld-related-list li { box-shadow: inset 0 -1px 0 var(--lib-line); }
-.ld-related-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; color: var(--lib-text); text-decoration: none; }
+.ld-related-list { overflow: hidden; margin: 0; padding: 0; list-style: none; border-radius: 16px; background: var(--lib-surface); box-shadow: var(--lib-depth-2); }
+.ld-related-list li + li { box-shadow: inset 0 1px 0 var(--lib-line); }
+.ld-related-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; color: var(--lib-text); text-decoration: none; }
 .ld-related-logo { display: grid; flex-shrink: 0; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--lib-chip); }
 .ld-related-copy { display: grid; flex: 1; gap: 2px; min-width: 0; }
 .ld-related-name { overflow: hidden; font-size: 14.5px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
@@ -2223,12 +2227,12 @@ html .app-frame .dir-toolbar-controls { margin-left: auto; }
 .ld-related-row:is(:hover, :focus-visible) svg { transform: translateX(2px); }
 .ld-related-row:is(:hover, :focus-visible) .ld-related-name { text-decoration: underline; text-decoration-color: var(--lib-ink-faint); text-underline-offset: 4px; }
 .ld-side { position: sticky; top: calc(var(--ld-top) + var(--ld-back-height) + var(--ld-layout-gap)); }
-/* Side block: no outer frame. The preview keeps its own edge; the facts sit under it on the page. */
-.ld-side-card { position: relative; display: grid; gap: 16px; }
-.ld-side-media { margin: 0; overflow: hidden; aspect-ratio: 1200 / 630; border-radius: 8px; background: var(--lib-media); box-shadow: inset 0 0 0 1px var(--lib-edge); }
+/* Side card: same shape as the library cards. */
+.ld-side-card { position: relative; overflow: hidden; border-radius: 16px; background: var(--lib-surface); box-shadow: var(--lib-depth-2); }
+.ld-side-media { margin: 0; overflow: hidden; aspect-ratio: 1200 / 630; border-radius: 0 0 12px 12px; background: var(--lib-media); box-shadow: inset 0 -1px 0 var(--lib-edge); }
 .ld-side-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 700ms var(--frame-ease); }
 .ld-side-card:hover .ld-side-media img { transform: scale(1.03); }
-.ld-side-body { min-width: 0; }
+.ld-side-body { padding: 14px; }
 .ld-actions { display: grid; gap: 8px; }
 .ld-actions-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
 .ld-button {
@@ -2257,13 +2261,13 @@ html .app-frame .dir-toolbar-controls { margin-left: auto; }
   .ld-layout { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .ld-side { position: static; order: -1; grid-row: 1; }
   .ld-main { grid-row: 2; }
-  .ld-side-card { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 24px; }
-  .ld-side-media { aspect-ratio: auto; min-height: 100%; }
+  .ld-side-card { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); }
+  .ld-side-media { border-radius: 0 12px 12px 0; aspect-ratio: auto; min-height: 100%; }
 }
 @media (max-width: 700px) {
   .ld { padding: 20px 16px 64px; }
-  .ld-side-card { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .ld-side-media { aspect-ratio: 1200 / 630; min-height: 0; }
+  .ld-side-card { display: block; }
+  .ld-side-media { border-radius: 0 0 12px 12px; aspect-ratio: 1200 / 630; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ld-reveal, .ld-screen-command:not([hidden]), .ld-copy[data-status="copied"] svg { animation: none; }
@@ -2285,17 +2289,18 @@ html .app-frame .dir-toolbar-controls { margin-left: auto; }
 .ld-screen-command:not([hidden]) { animation: none; }
 @media (prefers-reduced-motion: reduce) { .ld-wave-in, .ld-wave-out { animation: none; } .ld-wave-out { opacity: 0; } }
 
-/* ---- Getting started: plain numerals centred on the first line ---- */
+/* ---- Getting started: boxed numbers centred on the first line ---- */
 .ld-timeline { gap: 0; }
 .ld-timeline li { grid-template-columns: 26px minmax(0, 1fr); gap: 14px; align-items: start; padding-bottom: 18px; }
 .ld-timeline li:last-child { padding-bottom: 0; }
 .ld-timeline li:not(:last-child)::before { top: 32px; bottom: 6px; left: 12.5px; }
 .ld-timeline-dot {
-  width: 26px; height: 26px;
-  background: none; color: var(--lib-text-2); box-shadow: none;
+  width: 26px; height: 26px; border-radius: 8px;
+  background: var(--lib-surface); color: var(--lib-text-2);
+  box-shadow: var(--lib-depth-1), inset 0 0 0 1px var(--lib-pill-edge);
   font-size: 12px; line-height: 1;
 }
-/* Measured: 2.5px of padding puts the first line's centre on the 26px numeral cell's centre. */
+/* Measured: 2.5px of padding puts the first line's centre on the 26px box's centre. */
 .ld-timeline p { padding-top: 2.5px; }
 
 /* ---- Custom scrollbars ---- */
@@ -2338,12 +2343,6 @@ html.light .ld-tabs { box-shadow: inset 0 0 0 1px var(--lib-edge), inset 0 1px 2
 .ld-tabs button { height: 28px; color: var(--lib-text-2); }
 .ld-tabs button:hover { color: var(--lib-text); }
 .ld-tabs-pill { top: 3px; left: 0; height: 28px; }
-
-/* On library and integration pages the prompt and setup cards drop their outer frame: the code surface keeps its own background and edge, and the controls sit under it on the page. Scoped to .ld-main so the docs code blocks, which reuse these classes, are unchanged. */
-.ld-main .ld-card { overflow: visible; border-radius: 0; background: none; box-shadow: none; }
-.ld-main .ld-screen { border-radius: 10px; box-shadow: inset 0 0 0 1px var(--lib-edge); }
-.ld-main .ld-card-caption { padding: 12px 0 0; }
-.ld-main .ld-card-foot { padding: 8px 0 0; }
 
 /* Copy button: icons and labels cross-fade in place, in both directions. */
 .ld-copy { height: 32px; padding: 0 12px; gap: 7px; }
@@ -2626,7 +2625,13 @@ html .app-frame .docs-search-field > svg { width: 16px; height: 16px; color: var
 @keyframes docs-page-back { from { opacity: 0; transform: translateX(-32px); } }
 @media (prefers-reduced-motion: reduce) { .docs-page { animation: none; } .docs-nav-pill, .docs-toc-pill { transition: none !important; } }
 
-/* Link rows (.dx-links) stay plain: hairline-separated, no fill, plain arrow icons; hover only recolours the arrow and underlines the title (rules above). */
+/* Content blocks in the site's card language. */
+.dx-links { overflow: hidden; border-radius: 16px; background: var(--lib-surface); box-shadow: var(--lib-depth-2); }
+.dx-links li + li { box-shadow: inset 0 1px 0 var(--lib-line); }
+.dx-link-row { padding: 14px 16px; transition: background-color 160ms ease; }
+.dx-link-row:hover { background: var(--lib-surface-hover); }
+.dx-link-row:hover .dx-link-title { text-decoration: none; }
+.dx-link-row svg { display: grid; box-sizing: content-box; padding: 7px; border-radius: 9px; background: var(--lib-chip); }
 
 .dx-note {
   display: flex; gap: 10px; align-items: flex-start; max-width: 65ch; padding: 12px 14px;
@@ -2640,9 +2645,14 @@ html .app-frame .docs-search-field > svg { width: 16px; height: 16px; color: var
 
 .dx-button { height: 36px; padding: 0 14px; border-radius: 11px; background: var(--lib-chip); }
 
-/* Pager: previous and next under a hairline, arrow on the outside edge; no cards. */
-.docs-pager { gap: 12px; margin-top: 64px; padding-top: 8px; box-shadow: inset 0 1px 0 var(--lib-line); }
-.docs-pager-link { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 0; }
+/* Pager: two cards, arrow on the outside edge. */
+.docs-pager { gap: 12px; margin-top: 64px; padding-top: 0; box-shadow: none; }
+.docs-pager-link {
+  display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px;
+  border-radius: 14px; background: var(--lib-surface); box-shadow: var(--lib-depth-2);
+  transition: background-color 160ms ease;
+}
+.docs-pager-link:hover { background: var(--lib-surface-hover); }
 .docs-pager-next { justify-content: flex-end; text-align: right; }
 .docs-pager-copy { display: grid; gap: 3px; }
 .docs-pager-title { display: block; }
@@ -2698,7 +2708,9 @@ html.light .cb-card:hover { box-shadow: 0 0 0 1px rgba(0,0,0,.1), 0 2px 8px rgba
 /* =====================================================================
    Simple pages (contributors, sponsors): heading, one card of rows.
    ===================================================================== */
-.pg { width: 100%; max-width: 760px; margin: 0 auto; padding: 56px 32px 80px; color: var(--lib-text); }
+.pg { width: 100%; max-width: 1120px; margin: 0 auto; padding: 56px 32px 80px; color: var(--lib-text); }
+/* Header and body share the wide measure with the directory pages; only running footnotes keep a readable column. */
+.pg-foot { max-width: 760px; }
 .pg-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; }
 .pg-head h1 { color: var(--lib-text); font-size: 32px; font-weight: 800; letter-spacing: -.025em; line-height: 1.1; }
 .pg-lead { margin-top: 10px; color: var(--lib-text-2); font-size: 15px; line-height: 1.6; }
@@ -2731,7 +2743,7 @@ a.pg-row:hover .pg-row-arrow { color: var(--lib-text); transform: translate(1px,
 .pg-empty-mask { width: 18px; height: 18px; }
 
 .pg-foot { margin-top: 20px; color: var(--lib-text-3); font-size: 13.5px; line-height: 1.6; }
-.pg-foot a { color: var(--lib-text); text-decoration: underline; text-decoration-color: var(--lib-text-3); text-underline-offset: 3px; }
+.pg-foot a { color: var(--lib-text); text-decoration: underline; text-decoration-color: var(--lib-ink-faint); text-underline-offset: 3px; }
 .pg-foot a:hover { text-decoration-color: currentColor; }
 
 /* Fills the content card so the footer can pin to the bottom on short pages. */
@@ -2767,7 +2779,7 @@ html .app-frame:not([data-home]) .app-frame-panel { scrollbar-gutter: stable; }
   background: transparent;
 }
 .topbar-brand { display: flex; align-items: center; gap: 8px; min-width: 0; justify-self: start; }
-.topbar-version { color: var(--lib-text-3); font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.topbar-version { padding: 2px 6px; border-radius: 6px; background: var(--lib-chip); color: var(--lib-text-2); font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .topbar-links { position: relative; display: flex; align-items: center; justify-content: center; gap: 2px; min-width: 0; }
 .topbar-link {
   position: relative; display: inline-flex; align-items: center; height: 32px; padding: 0 11px; border-radius: 10px;
@@ -2875,7 +2887,7 @@ html.light .directory-hero-search { background: linear-gradient(180deg, rgba(255
 .directory-hero-search input::-webkit-search-cancel-button { display: none; }
 .directory-hero-search-key, .directory-hero-search-clear kbd { padding: 2px 7px; border-radius: 6px; background: var(--lib-field); color: var(--lib-text-2); font: 600 11px/1.4 var(--font-mono, ui-monospace, monospace); box-shadow: 0 0 0 1px var(--lib-edge); }
 .directory-hero-search-clear { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 8px; border: 0; border-radius: 10px; background: none; color: var(--lib-text-2); cursor: pointer; }
-.directory-hero-search-clear:hover { color: var(--lib-text); }
+.directory-hero-search-clear:hover { color: var(--lib-text); background: var(--lib-hover); }
 .directory-hero-search-clear svg { width: 16px; height: 16px; }
 @media (any-pointer: coarse) { .directory-hero-search-key { display: none; } }
 @media (max-width: 760px) {

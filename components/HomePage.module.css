@@ -278,7 +278,7 @@
 .search input::placeholder { color: var(--lib-text-2); font-weight: 600; }
 .search input::-webkit-search-cancel-button { display: none; }
 .searchClear { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 10px; border: 0; border-radius: 12px; background: none; color: var(--lib-text-2); cursor: pointer; }
-.searchClear:hover { color: var(--home-text); }
+.searchClear:hover { color: var(--home-text); background: var(--lib-hover); }
 .searchClear svg { width: 16px; height: 16px; }
 /* Same `/` and Esc keys as the directory fields. */
 .searchClear kbd, .searchKey { padding: 2px 7px; border-radius: 6px; background: var(--lib-field); color: var(--lib-text-2); box-shadow: 0 0 0 1px var(--lib-edge); font: 600 11px/1.4 var(--font-mono, ui-monospace, monospace); }
