@@ -83,6 +83,17 @@ export interface Library {
 export const libraries: Library[] = [
   ...Object.values(solidCatalogs).map(({ library }) => library),
   {
+    name: "HeroUI Editor",
+    slug: "heroui-editor",
+    addedAt: "2026-12-23T09:30:00Z",
+    description: "A Notion-style rich text block editor for React built on Lexical with HeroUI v3 components, including tables, comments, suggested changes, and Markdown import and export.",
+    url: "https://heroui-editor.tszones.com",
+    category: "Component Library",
+    stacks: ["React", "Tailwind CSS", "TypeScript"],
+    useCases: ["Dashboards", "Rapid Prototyping", "Accessibility-first"],
+    tags: ["rich text editor", "wysiwyg", "block editor", "lexical", "markdown", "tables", "comments", "suggested changes", "shadcn registry"],
+  },
+  {
     name: "Fulldev UI",
     slug: "fulldev-ui",
     addedAt: "2026-12-04T02:10:00+04:00",
