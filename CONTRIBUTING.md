@@ -6,7 +6,7 @@ Thanks for helping make UI libraries easier to discover.
 
 - Col is maintained on [GitHub](https://github.com/collection-of-things/Col). Open issues and pull requests there.
 - Search existing [issues](https://github.com/collection-of-things/Col/issues) and [pull requests](https://github.com/collection-of-things/Col/pulls).
-- For a library request, feature request, or bug report, include the details the [README](README.md#request-something) lists.
+- For a library request, feature request, or bug report, include the details the [README](README.md#contribute) lists.
 - Keep each issue and pull request focused on one outcome.
 - For a major feature, redesign, or new dependency, open an issue and get Screen's agreement before implementation.
 
