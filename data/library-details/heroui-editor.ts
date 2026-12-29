@@ -9,7 +9,7 @@ export default {
   },
   pricing: {
     model: "freemium",
-    summary: "The editor is free and MIT-licensed; HeroUI Editor Pro is a one-time $29 purchase that adds databases, built-in comments and history, and Word and PDF export.",
+    summary: "The core editor is free under the MIT license; Pro costs $29 per developer as a one-time purchase and adds databases, built-in comment panels, version history, and Word and PDF export.",
     license: "MIT",
     source: "https://heroui-editor.tszones.com/pro",
   },
