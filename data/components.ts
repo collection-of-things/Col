@@ -250,7 +250,7 @@ export const componentIndex: ComponentIndex = {
     { name: "Login 1", verifiedAt: "2026-12-08", url: "https://www.shadcnblocks.com/block/login1" },
     { name: "Pricing 1", verifiedAt: "2026-12-08", url: "https://www.shadcnblocks.com/block/pricing1" },
     { name: "Testimonial 1", verifiedAt: "2026-12-08", url: "https://www.shadcnblocks.com/block/testimonial1" },
-    { name: "CTA 1", verifiedAt: "2026-12-08", url: "https://www.shadcnblocks.com/block/cta1" },
+    { name: "Cta 1", verifiedAt: "2026-12-08", url: "https://www.shadcnblocks.com/block/cta1" },
     { name: "Navbar 1", verifiedAt: "2026-12-08", url: "https://www.shadcnblocks.com/block/navbar1" },
   ],
   "ruixen-ui": [
@@ -370,7 +370,7 @@ export const componentIndex: ComponentIndex = {
     { name: "Pulse Dots Loader", verifiedAt: "2026-12-08", url: "https://amicro.dev/loaders/pulse-dots" },
     { name: "Wave Physics Loader", verifiedAt: "2026-12-08", url: "https://amicro.dev/loaders/wave-physics-loader" },
     { name: "Dynamic Island Loader", verifiedAt: "2026-12-08", url: "https://amicro.dev/loaders/dynamic-island" },
-    { name: "Dither Donut Graph", verifiedAt: "2026-12-08", url: "https://amicro.dev/dither-charts/dither-donut" },
+    { name: "Dither Donut Graph", aliases: ["dither donut chart"], verifiedAt: "2026-12-08", url: "https://amicro.dev/dither-charts/dither-donut" },
     { name: "Organic Fluid Blob", verifiedAt: "2026-12-08", url: "https://amicro.dev/morphing/morph-organic-blob" },
   ],
   "motion": [
