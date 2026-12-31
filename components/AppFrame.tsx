@@ -2,24 +2,13 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { usePathname } from "@/hooks/use-pathname";
 import { Header } from "./Header";
 
-type SidebarMode = "narrow" | "wide";
-
-/** Directories with a filter panel and an in-place search in the sidebar. */
-const DIRECTORY_PATHS = new Set(["/libraries", "/integrations"]);
-
-/** Directory routes get the wide content layout; every other route the narrow one. */
-function sidebarModeFor(pathname: string): SidebarMode {
-  return DIRECTORY_PATHS.has(pathname) ? "wide" : "narrow";
-}
-
 /**
  * The one layout every route shares: the flat top bar (brand, navigation,
  * repo stars, theme) over the content card. There is no sidebar; directory
- * filters open in a sheet from the directory's toolbar.
+ * filters open in a dropdown from the directory's search row.
  */
 export function AppFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const mode = sidebarModeFor(pathname);
   const panelRef = useRef<HTMLElement>(null);
 
   // The content card is the scroll container, so reset it on navigation the way
@@ -52,7 +41,7 @@ export function AppFrame({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <div className="app-frame library-page-shell" data-directory={mode === "wide" || undefined} data-home={pathname === "/" || undefined}>
+    <div className="app-frame library-page-shell" data-home={pathname === "/" || undefined}>
       <Header />
       <main ref={panelRef} className="app-frame-panel">
         {children}
