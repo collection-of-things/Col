@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { getRouteApi } from "@tanstack/react-router";
 import { Heart, SearchX } from "lucide-react";
 import { Icons } from "./MaskIcon";
 import {
@@ -19,6 +20,43 @@ const SAVED_LIBRARIES_KEY = "col:saved-libraries";
 
 const searchDirectory = createDirectorySearch(libraries, componentIndex);
 
+/**
+ * Reads saved slugs across the storage boundary. Null means storage was unavailable or malformed,
+ * so the saved libraries already in memory stay untouched.
+ */
+function readSavedLibraries(): Set<string> | null {
+  let raw: string | null;
+  try {
+    raw = localStorage.getItem(SAVED_LIBRARIES_KEY);
+  } catch {
+    return null;
+  }
+
+  try {
+    const stored: unknown = JSON.parse(raw ?? "[]");
+    if (!Array.isArray(stored)) return null;
+    return new Set(stored.filter((slug): slug is string => typeof slug === "string"));
+  } catch {
+    return null;
+  }
+}
+
+const librariesRoute = getRouteApi("/libraries/");
+
+/**
+ * Follows ?q= into the shared directory query, so a link from /libraries?q=react to /libraries clears the
+ * filter. Text that differs only in trailing space (the hero handoff keeps what was typed; the URL is trimmed)
+ * is left alone. Rendering nothing keeps the rest of the page statically rendered.
+ */
+function DirectoryQuerySync() {
+  const { q = "" } = librariesRoute.useSearch();
+  useEffect(() => {
+    if (directoryQuery.get().trim() !== q.trim()) directoryQuery.set(q);
+  }, [q]);
+  return null;
+}
+
+/** The /libraries directory: search, filters, saved shortlist, and the results grid. */
 export function DirectoryExplorer({ initialQuery = "" }: { initialQuery?: string }) {
   // The search field lives in the sidebar (or the mobile top bar); both share this query.
   const query = useDirectoryQuery();
@@ -32,12 +70,8 @@ export function DirectoryExplorer({ initialQuery = "" }: { initialQuery?: string
   const [layout, setLayout] = useState<"grid" | "line">("grid");
 
   useEffect(() => {
-    try {
-      const stored: unknown = JSON.parse(localStorage.getItem(SAVED_LIBRARIES_KEY) ?? "[]");
-      if (Array.isArray(stored)) setSaved(new Set(stored.filter((slug): slug is string => typeof slug === "string")));
-    } catch {
-      localStorage.removeItem(SAVED_LIBRARIES_KEY);
-    }
+    const stored = readSavedLibraries();
+    if (stored !== null) setSaved(stored);
   }, []);
 
   const results = useMemo(
@@ -51,7 +85,8 @@ export function DirectoryExplorer({ initialQuery = "" }: { initialQuery?: string
   );
 
   useEffect(() => {
-    directoryQuery.set(initialQuery);
+    // ?q= is applied by DirectoryQuerySync, which also keeps the hero handoff's untrimmed text.
+    if (initialQuery) directoryQuery.set(initialQuery);
     if (window.location.hash === "#library-search") focusDirectorySearch();
     return () => directoryQuery.set("");
   }, [initialQuery]);
@@ -142,6 +177,7 @@ export function DirectoryExplorer({ initialQuery = "" }: { initialQuery?: string
 
   return (
     <section className="directory-section w-full px-0">
+      <DirectoryQuerySync />
       <SidebarProvider className="directory-layout min-h-[calc(100dvh-var(--site-header-height))] flex-col lg:flex-row">
         <FilterBar
           showSaved={showSaved}

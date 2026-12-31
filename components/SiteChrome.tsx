@@ -2,23 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import { Image } from "@/components/Image";
 import { Link } from "@/components/Link";
 import { usePathname } from "@/hooks/use-pathname";
-import { Search, Star } from "lucide-react";
+import { Search, Star, X } from "lucide-react";
 import { GitHubLogoIcon } from "@radix-ui/react-icons";
-import { libraries } from "@/data/libraries";
-import { componentIndex } from "@/data/components";
-import { integrations, integrationTypes } from "@/data/integrations";
-import { createDirectorySearch } from "@/lib/directory";
-import { createIntegrationSearch } from "@/lib/integration-directory";
+import { loadSiteSearchers, type SiteSearchers } from "@/lib/search-loader";
 import { repo } from "@/lib/repo";
-import { directoryQuery, useDirectoryQuery } from "@/lib/directory-query";
 import styles from "./SiteSearch.module.css";
 
 const compactNumber = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
-const searchDirectory = createDirectorySearch(libraries, componentIndex);
-const searchIntegrations = createIntegrationSearch(integrations);
 
-/** Directories whose sidebar field filters the results in place instead of opening a dropdown. */
-const IN_PLACE_SEARCH: Partial<Record<string, { placeholder: string; label: string }>> = {
+/** Directories whose search row field (FilterBar) filters the results in place, with its placeholder and label. */
+export const IN_PLACE_SEARCH: Partial<Record<string, { placeholder: string; label: string }>> = {
   "/libraries": { placeholder: "Search libraries", label: "Search libraries or components" },
   "/integrations": { placeholder: "Search integrations", label: "Search MCP servers and connectors" },
 };
@@ -40,6 +33,7 @@ export function useRepoStars() {
   return stars;
 }
 
+/** The Col mark and wordmark, linking home. */
 export function BrandLink({ className = "" }: { className?: string }) {
   return (
     <a href="/" aria-label="Col, Collection of Libraries" className={`site-brand ${className}`}>
@@ -61,18 +55,21 @@ export function RepoStars({ stars, className = "" }: { stars: number | null; cla
       title="Col on GitHub"
     >
       <GitHubLogoIcon width={15} height={15} aria-hidden="true" />
-      <span className="site-repo-count">
-        <Star className="site-repo-star" aria-hidden="true" />
-        <span className="cap">{stars === null ? "–" : compactNumber.format(stars)}</span>
-      </span>
+      {/* No placeholder dash while the count loads (or if it fails): the logo alone stands for the link. */}
+      {stars !== null && (
+        <span className="site-repo-count">
+          <Star className="site-repo-star" aria-hidden="true" />
+          <span className="cap">{compactNumber.format(stars)}</span>
+        </span>
+      )}
     </a>
   );
 }
 
 /**
- * A filtering search field in the site search's own shape, bound to whatever
- * query its caller owns. The frame's in-place directory fields render it, and a
- * page can render its own field with it without sharing the global query.
+ * The large glass filtering field every directory shares (Libraries,
+ * Integrations, Components), bound to whatever query its caller owns. Empty, it
+ * shows the `/` shortcut; with a query, a clear button that Esc also triggers.
  */
 export function SearchField({ value, onChange, placeholder, label, className = "" }: {
   value: string;
@@ -82,8 +79,8 @@ export function SearchField({ value, onChange, placeholder, label, className = "
   className?: string;
 }) {
   return (
-    <form role="search" className={`site-search ${className}`} onSubmit={(event) => event.preventDefault()}>
-      <Search aria-hidden="true" />
+    <form role="search" className={`directory-hero-search ${className}`} onSubmit={(event) => event.preventDefault()}>
+      <Search className="directory-hero-search-icon" aria-hidden />
       <input
         data-directory-search=""
         type="search"
@@ -95,26 +92,43 @@ export function SearchField({ value, onChange, placeholder, label, className = "
             else event.currentTarget.blur();
           }
         }}
-        placeholder={placeholder}
+        placeholder={`${placeholder}…`}
         aria-label={label}
         aria-description="Press slash to focus search"
         aria-keyshortcuts="/"
+        autoComplete="off"
+        spellCheck={false}
       />
-      <span className={styles.shortcut} title="Press / to search" aria-hidden="true">Press <kbd>/</kbd></span>
+      {value ? (
+        <button type="button" className="directory-hero-search-clear" onClick={() => onChange("")} aria-label="Clear search">
+          <X aria-hidden /><kbd>Esc</kbd>
+        </button>
+      ) : (
+        <kbd className="directory-hero-search-key" aria-hidden>/</kbd>
+      )}
     </form>
   );
 }
 
+type SiteSearcherState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "ready"; searchers: SiteSearchers }
+  | { status: "failed" };
+
 /**
  * Site search with a quick-results dropdown covering libraries and
- * integrations. On a directory it filters that directory in place instead.
- * `collapsed` renders only an icon that opens the library directory with its
- * search focused (used by the docs rail).
+ * integrations. The docs pages render it, and the top bar does on routes with
+ * no search of their own; directories have their own in-place SearchField instead.
+ * The catalog and searchers load on first interaction so they stay out of the
+ * initial bundle for routes that only render the chrome.
  */
-export function SiteSearch({ className = "", collapsed = false }: { className?: string; collapsed?: boolean }) {
+export function SiteSearch({ className = "" }: { className?: string }) {
   const pathname = usePathname();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const [searcherState, setSearcherState] = useState<SiteSearcherState>({ status: "idle" });
+  const loadingSearchers = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -122,36 +136,26 @@ export function SiteSearch({ className = "", collapsed = false }: { className?: 
     setQuery("");
   }, [pathname]);
 
-  const directoryValue = useDirectoryQuery();
-  const inPlace = collapsed ? undefined : IN_PLACE_SEARCH[pathname];
-
-  if (inPlace) {
-    return (
-      <SearchField
-        value={directoryValue}
-        onChange={directoryQuery.set}
-        placeholder={inPlace.placeholder}
-        label={inPlace.label}
-        className={className}
-      />
+  const warm = () => {
+    if (searcherState.status === "ready" || loadingSearchers.current) return;
+    loadingSearchers.current = true;
+    setSearcherState({ status: "loading" });
+    void loadSiteSearchers().then(
+      (searchers) => {
+        loadingSearchers.current = false;
+        setSearcherState({ status: "ready", searchers });
+      },
+      () => {
+        loadingSearchers.current = false;
+        setSearcherState({ status: "failed" });
+      },
     );
-  }
-
-  if (collapsed) {
-    return (
-      <Link to="/libraries" hash="library-search" className={`site-search-icon ${className}`} aria-label="Search libraries" title="Search libraries">
-        <Search aria-hidden="true" />
-      </Link>
-    );
-  }
+  };
 
   const trimmed = query.trim();
-  const results = trimmed
-    ? searchDirectory({ query, category: null, stacks: [], useCases: [], sort: "curated" }).slice(0, 5)
-    : [];
-  const integrationResults = trimmed
-    ? searchIntegrations({ query, type: null, client: null, publisher: null }).slice(0, 2)
-    : [];
+  const activeSearchers = searcherState.status === "ready" ? searcherState.searchers : null;
+  const results = trimmed && activeSearchers ? activeSearchers.searchDirectory(query).slice(0, 5) : [];
+  const integrationResults = trimmed && activeSearchers ? activeSearchers.searchIntegrations(query).slice(0, 2) : [];
   // "View all" opens the directory that has matches, preferring libraries.
   const allResultsPath = results.length === 0 && integrationResults.length > 0 ? "/integrations" : "/libraries";
 
@@ -174,7 +178,11 @@ export function SiteSearch({ className = "", collapsed = false }: { className?: 
         type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          setOpen(true);
+          warm();
+        }}
+        onPointerEnter={warm}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
             setOpen(false);
@@ -186,10 +194,17 @@ export function SiteSearch({ className = "", collapsed = false }: { className?: 
         aria-description="Press slash to focus search"
         aria-keyshortcuts="/"
       />
-      <span className={styles.shortcut} title="Press / to search" aria-hidden="true">Press <kbd>/</kbd></span>
+      <kbd className={styles.shortcut} aria-hidden="true">/</kbd>
       {open && trimmed && (
         <div className="site-search-results" aria-label="Search results">
-          {results.length || integrationResults.length ? (
+          {searcherState.status === "failed" ? (
+            <>
+              <p>Search didn’t load.</p>
+              <button type="button" onClick={warm}>Try again</button>
+            </>
+          ) : activeSearchers === null ? (
+            <p>Searching…</p>
+          ) : results.length || integrationResults.length ? (
             <ul>
               {results.map(({ library, components }) => (
                 <li key={library.slug}>
@@ -203,7 +218,7 @@ export function SiteSearch({ className = "", collapsed = false }: { className?: 
                 <li key={integration.slug}>
                   <Link to="/integrations/$slug" params={{ slug: integration.slug }} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
                     <span>{integration.name}</span>
-                    <small>{integrationTypes(integration).join(" · ")}</small>
+                    <small>{activeSearchers.integrationTypes(integration).join(" · ")}</small>
                   </Link>
                 </li>
               ))}

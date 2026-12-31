@@ -1,23 +1,20 @@
 import { Link } from "@/components/Link";
 import { ArrowRight, ArrowUpRight, Heart, Search } from "lucide-react";
-import { CATEGORIES, STACKS, libraries, libraryBySlug } from "@/data/libraries";
-import reactBits from "@/data/library-details/react-bits";
+import type { Library } from "@/data/libraries";
 import { hostname } from "@/lib/utils";
 import { LibraryLogo } from "./LibraryLogo";
 import styles from "./HomePage.module.css";
 
+/** Small serialized catalog facts the homepage needs, supplied by the route loader. */
+export interface HomeDetailsMetadata {
+  libraryCount: number;
+  categoryCount: number;
+  stackCount: number;
+  featuredLibraries: readonly Pick<Library, "slug" | "name" | "category" | "url">[];
+  installGuidesDocs: string;
+}
+
 const popularSearches = ["React", "Animation", "Tailwind", "Components", "Icons", "3D"] as const;
-
-const featuredLibraries = ["21st-dev", "react-bits", "shadcn-ui"].map(libraryBySlug);
-
-const stats = [
-  { value: libraries.length, label: "libraries" },
-  { value: CATEGORIES.length, label: "categories" },
-  { value: STACKS.length, label: "stacks" },
-] as const;
-
-/** The React Bits install guide, so the featured example points at real official docs. */
-const installGuidesDocs = reactBits.docsUrl;
 
 const newTab = { target: "_blank", rel: "noopener noreferrer" } as const;
 
@@ -35,7 +32,13 @@ const mcpSteps = [
  * featured libraries, an official install guide, the saved list, and MCP setup.
  * Components and integrations have their own entry points within those tiles.
  */
-export function WhatsInsideSection() {
+export function WhatsInsideSection({ details }: { details: HomeDetailsMetadata }) {
+  const stats = [
+    { value: details.libraryCount, label: "libraries" },
+    { value: details.categoryCount, label: "categories" },
+    { value: details.stackCount, label: "stacks" },
+  ] as const;
+
   return (
     <section className={styles.section} aria-labelledby="details-title">
       <div className={styles.sectionHeading}>
@@ -83,7 +86,7 @@ export function WhatsInsideSection() {
           <h3><Link to="/libraries/$slug" params={{ slug: "shadcn-ui" }} {...newTab} className={styles.cellTitle}>Official sources <ArrowUpRight aria-hidden /></Link></h3>
           <p>Go straight to each library&apos;s website, documentation, and repository.</p>
           <ul className={`${styles.cellFoot} ${styles.featured}`}>
-            {featuredLibraries.map((library) => (
+            {details.featuredLibraries.map((library) => (
               <li key={library.slug}>
                 <Link to="/libraries/$slug" params={{ slug: library.slug }} {...newTab} className={styles.libraryLink}>
                   <LibraryLogo url={library.url} name={library.name} size={28} />
@@ -98,7 +101,7 @@ export function WhatsInsideSection() {
         <article className={styles.cell}>
           <h3><Link to="/libraries/$slug" params={{ slug: "react-bits" }} {...newTab} className={styles.cellTitle}>Official install guides <ArrowUpRight aria-hidden /></Link></h3>
           <p>Col keeps no install commands of its own. Every listing points at the library&apos;s current setup docs.</p>
-          <a href={installGuidesDocs} {...newTab} className={`${styles.cellFoot} ${styles.command}`}>{hostname(installGuidesDocs)}</a>
+          <a href={details.installGuidesDocs} {...newTab} className={`${styles.cellFoot} ${styles.command}`}>{hostname(details.installGuidesDocs)}</a>
         </article>
 
         <article className={styles.cell}>

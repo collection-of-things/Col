@@ -149,27 +149,86 @@ export function DocsPageNavigation() {
 
 /** "On this page": the page's section headings, with a pill that follows the one being read. */
 export function DocsToc() {
-  const pathname = usePathname();
   const listRef = useRef<HTMLUListElement>(null);
   const [items, setItems] = useState<{ id: string; title: string }[]>([]);
   const [active, setActive] = useState<string | null>(null);
   const pill = useSlidingPill(listRef, '[aria-current="location"]', [active, items]);
 
+  // The router can keep the previous article mounted while the next page loads, so keying the
+  // scan on the pathname races the content swap. Watch the DOM instead: rescan whenever the
+  // article's headings actually change (batched per frame), and measure the complete current
+  // heading set on scroll frames instead of relying on partial IntersectionObserver entries.
   useEffect(() => {
-    const headings = [...document.querySelectorAll<HTMLElement>(".docs-layout-main h2[id]")];
-    setItems(headings.map((heading) => ({ id: heading.id, title: heading.dataset.title ?? heading.textContent ?? "" })));
-    setActive(headings[0]?.id ?? null);
-    const root = document.querySelector(".app-frame-panel");
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]) setActive(visible[0].target.id);
-      },
-      { root, rootMargin: "0px 0px -65% 0px" },
-    );
-    headings.forEach((heading) => observer.observe(heading));
-    return () => observer.disconnect();
-  }, [pathname]);
+    const main = document.querySelector<HTMLElement>(".docs-layout-main");
+    const root = document.querySelector<HTMLElement>(".app-frame-panel");
+    if (!main || !root) return;
+    let headings: HTMLElement[] = [];
+    let signature = "";
+    let scanFrame = 0;
+    let spyFrame = 0;
+
+    const updateActive = () => {
+      spyFrame = 0;
+      if (headings.length === 0) {
+        setActive(null);
+        return;
+      }
+      const rootRect = root.getBoundingClientRect();
+      const bandBottom = rootRect.top + rootRect.height * 0.35;
+      const positions = headings.map((heading) => ({ heading, rect: heading.getBoundingClientRect() }));
+      const inBand = positions
+        .filter(({ rect }) => rect.top < bandBottom && rect.bottom > rootRect.top)
+        .sort((a, b) => a.rect.top - b.rect.top);
+      let next = inBand[0]?.heading.id ?? null;
+
+      // Short pages can run out of scroll distance before their trailing headings reach the
+      // top band. At the end, promote the first heading still waiting below the band.
+      const maxScroll = root.scrollHeight - root.clientHeight;
+      const atBottom = maxScroll > 0 && root.scrollTop >= maxScroll - 1;
+      if (atBottom) {
+        const belowBand = positions
+          .filter(({ rect }) => rect.top >= bandBottom && rect.top < rootRect.bottom)
+          .sort((a, b) => a.rect.top - b.rect.top)[0];
+        if (belowBand) next = belowBand.heading.id;
+      }
+      if (next) setActive(next);
+    };
+
+    const scheduleSpy = () => {
+      cancelAnimationFrame(spyFrame);
+      spyFrame = requestAnimationFrame(updateActive);
+    };
+    const scan = () => {
+      const nextHeadings = [...main.querySelectorAll<HTMLElement>("h2[id]")];
+      const next = nextHeadings.map((heading) => heading.id).join("\0");
+      if (next === signature) return;
+      signature = next;
+      headings = nextHeadings;
+      setItems(headings.map((heading) => ({ id: heading.id, title: heading.dataset.title ?? heading.textContent ?? "" })));
+      setActive(headings[0]?.id ?? null);
+      scheduleSpy();
+    };
+    const scheduleScan = () => {
+      cancelAnimationFrame(scanFrame);
+      scanFrame = requestAnimationFrame(scan);
+    };
+    scheduleScan();
+    const mutations = new MutationObserver(scheduleScan);
+    mutations.observe(main, { childList: true, subtree: true });
+    const resize = new ResizeObserver(scheduleSpy);
+    resize.observe(main);
+    resize.observe(root);
+    root.addEventListener("scroll", scheduleSpy, { passive: true });
+    window.addEventListener("resize", scheduleSpy);
+    return () => {
+      mutations.disconnect();
+      resize.disconnect();
+      root.removeEventListener("scroll", scheduleSpy);
+      window.removeEventListener("resize", scheduleSpy);
+      cancelAnimationFrame(scanFrame);
+      cancelAnimationFrame(spyFrame);
+    };
+  }, []);
 
   if (items.length < 2) return null;
 

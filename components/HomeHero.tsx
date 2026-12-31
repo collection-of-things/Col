@@ -2,24 +2,12 @@ import { Fragment, type CSSProperties } from "react";
 import { Image } from "@/components/Image";
 import { Link } from "@/components/Link";
 import { ArrowRight, Star } from "lucide-react";
-import { libraryBySlug } from "@/data/libraries";
+import { heroOrbitTiles } from "@/data/hero-tiles";
 import { sponsors } from "@/data/sponsors";
 import { repo } from "@/lib/repo";
+import { HeroSearch } from "./HeroSearch";
 import { RollText } from "./RollText";
 import styles from "./HomePage.module.css";
-
-/**
- * Glass tiles resting on the hero orbit. `x`/`y` place the tile's centre as a
- * percentage of the stage, `size` is a share of the stage width (capped on very
- * wide panels), and `tilt` is the rotation in degrees.
- */
-const orbitTiles = [
-  { slug: "21st-dev", src: "/hero-logos/21st-dev-glow.png", x: 16, y: 22, size: 13, tilt: -8 },
-  { slug: "shadcn-ui", src: "/hero-logos/shadcn-glow.png", x: 80, y: 19, size: 14, tilt: 10 },
-  { slug: "aceternity-ui", src: "/hero-logos/aceternity-glow.png", x: 88, y: 59, size: 17, tilt: 12 },
-  { slug: "motion", src: "/hero-logos/background/motion.png", x: 74, y: 82, size: 12, tilt: -10 },
-  { slug: "react-bits", src: "/hero-logos/react-bits-glow.png", x: 15, y: 74, size: 21, tilt: 4 },
-].map((tile) => ({ ...tile, library: libraryBySlug(tile.slug) }));
 
 /** Out-of-focus tiles that give the orbit some depth. Decorative only. */
 const distantTiles = [
@@ -64,8 +52,8 @@ export function HeroBackdrop() {
       {distantTiles.map((tile, index) => (
         <Image key={tile.slug} src={`/hero-logos/background/${tile.slug}.png`} alt="" width={96} height={96} className={styles.distantTile} style={tileStyle(tile, index, tile.size * -2)} aria-hidden />
       ))}
-      {orbitTiles.map(({ library, src, ...placement }, index) => (
-        <Link key={library.slug} to="/libraries/$slug" params={{ slug: library.slug }} target="_blank" rel="noopener noreferrer" aria-label={library.name} className={styles.tile} style={tileStyle(placement, index, placement.size * 2)}>
+      {heroOrbitTiles.map(({ slug, name, src, ...placement }, index) => (
+        <Link key={slug} to="/libraries/$slug" params={{ slug }} target="_blank" rel="noopener noreferrer" aria-label={name} className={styles.tile} data-hero-inert="" style={tileStyle(placement, index, placement.size * 2)}>
           <Image src={src} alt="" width={320} height={320} sizes="20vw" loading="eager" />
         </Link>
       ))}
@@ -73,7 +61,7 @@ export function HeroBackdrop() {
   );
 }
 
-/** The hero's copy: headline (words blur in one by one), subtitle, the two calls to action, and the sponsors line. */
+/** The hero's copy: headline (words blur in one by one), subtitle, library search, the two calls to action, and the sponsors line. */
 export function HeroCopy() {
   return (
     <section className={styles.heroCopy} aria-labelledby="home-title">
@@ -91,7 +79,8 @@ export function HeroCopy() {
         ))}
       </h1>
       <p>Discover UI libraries, components, and tools by stack and use case.</p>
-      <div className={styles.actions}>
+      <HeroSearch />
+      <div className={styles.actions} data-hero-inert="">
         <Link to="/libraries" className={styles.button}>
           <RollText>Browse libraries</RollText>
           <span className={styles.arrowSwap} aria-hidden><ArrowRight /><ArrowRight /></span>
@@ -102,7 +91,7 @@ export function HeroCopy() {
         </a>
       </div>
       {sponsors.length > 0 && (
-        <p className={styles.sponsors}>
+        <p className={styles.sponsors} data-hero-inert="">
           <span>Sponsored by</span>
           {sponsors.map(({ name, url, tier, logo }) => (
             <a key={name} href={url} target="_blank" rel="noopener noreferrer">
