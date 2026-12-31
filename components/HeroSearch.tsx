@@ -4,7 +4,7 @@ import { Search, X } from "lucide-react";
 import { Link } from "@/components/Link";
 import { useRouter } from "@tanstack/react-router";
 import { directoryQuery } from "@/lib/directory-query";
-import type { SearchResult } from "@/lib/directory";
+import { loadDirectorySearcher, type DirectorySearcher } from "@/lib/search-loader";
 import { LibraryCard } from "./LibraryCard";
 import styles from "./HomePage.module.css";
 
@@ -34,29 +34,6 @@ function waitForDirectoryField(): Promise<HTMLInputElement | null> {
   });
 }
 
-type Searcher = (query: string) => SearchResult[];
-
-/**
- * The registry and component index are large, so the searcher loads the first
- * time the field is focused instead of shipping with the homepage.
- */
-let searcherPromise: Promise<Searcher> | null = null;
-function loadSearcher(): Promise<Searcher> {
-  searcherPromise ??= Promise.all([
-    import("@/lib/directory"),
-    import("@/data/libraries"),
-    import("@/data/components"),
-  ]).then(([{ createDirectorySearch }, { libraries }, { componentIndex }]) => {
-    const search = createDirectorySearch(libraries, componentIndex);
-    return (query: string) => search({ query, category: null, stacks: [], useCases: [], sort: "curated" });
-  }).catch((error: unknown) => {
-    // Forget the failed load so the next attempt fetches the chunks again.
-    searcherPromise = null;
-    throw error;
-  });
-  return searcherPromise;
-}
-
 /**
  * Hero library search. The first keystroke lifts the field to the top of the
  * stage, the hero copy and tiles fade away (see `html[data-hero-search]` in
@@ -70,7 +47,7 @@ export function HeroSearch() {
   const field = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
-  const [searcher, setSearcher] = useState<Searcher | null>(null);
+  const [searcher, setSearcher] = useState<DirectorySearcher | null>(null);
   const [saved, setSaved] = useState<Set<string>>(new Set());
   const [frame, setFrame] = useState<{ left: number; right: number; top: number } | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -105,7 +82,7 @@ export function HeroSearch() {
   const warm = () => {
     if (searcher) return void router.preloadRoute({ to: "/libraries" });
     setLoadFailed(false);
-    loadSearcher().then((search) => setSearcher(() => search), () => setLoadFailed(true));
+    loadDirectorySearcher().then((search) => setSearcher(() => search), () => setLoadFailed(true));
     void router.preloadRoute({ to: "/libraries" });
   };
 

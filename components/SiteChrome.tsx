@@ -4,17 +4,11 @@ import { Link } from "@/components/Link";
 import { usePathname } from "@/hooks/use-pathname";
 import { Search, Star, X } from "lucide-react";
 import { GitHubLogoIcon } from "@radix-ui/react-icons";
-import { libraries } from "@/data/libraries";
-import { componentIndex } from "@/data/components";
-import { integrations, integrationTypes } from "@/data/integrations";
-import { createDirectorySearch } from "@/lib/directory";
-import { createIntegrationSearch } from "@/lib/integration-directory";
+import { loadSiteSearchers, type SiteSearchers } from "@/lib/search-loader";
 import { repo } from "@/lib/repo";
 import styles from "./SiteSearch.module.css";
 
 const compactNumber = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
-const searchDirectory = createDirectorySearch(libraries, componentIndex);
-const searchIntegrations = createIntegrationSearch(integrations);
 
 /** Directories whose search row field (FilterBar) filters the results in place, with its placeholder and label. */
 export const IN_PLACE_SEARCH: Partial<Record<string, { placeholder: string; label: string }>> = {
@@ -116,15 +110,25 @@ export function SearchField({ value, onChange, placeholder, label, className = "
   );
 }
 
+type SiteSearcherState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "ready"; searchers: SiteSearchers }
+  | { status: "failed" };
+
 /**
  * Site search with a quick-results dropdown covering libraries and
  * integrations. The docs pages render it, and the top bar does on routes with
  * no search of their own; directories have their own in-place SearchField instead.
+ * The catalog and searchers load on first interaction so they stay out of the
+ * initial bundle for routes that only render the chrome.
  */
 export function SiteSearch({ className = "" }: { className?: string }) {
   const pathname = usePathname();
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
+  const [searcherState, setSearcherState] = useState<SiteSearcherState>({ status: "idle" });
+  const loadingSearchers = useRef(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -132,13 +136,26 @@ export function SiteSearch({ className = "" }: { className?: string }) {
     setQuery("");
   }, [pathname]);
 
+  const warm = () => {
+    if (searcherState.status === "ready" || loadingSearchers.current) return;
+    loadingSearchers.current = true;
+    setSearcherState({ status: "loading" });
+    void loadSiteSearchers().then(
+      (searchers) => {
+        loadingSearchers.current = false;
+        setSearcherState({ status: "ready", searchers });
+      },
+      () => {
+        loadingSearchers.current = false;
+        setSearcherState({ status: "failed" });
+      },
+    );
+  };
+
   const trimmed = query.trim();
-  const results = trimmed
-    ? searchDirectory({ query, category: null, stacks: [], useCases: [], sort: "curated" }).slice(0, 5)
-    : [];
-  const integrationResults = trimmed
-    ? searchIntegrations({ query, type: null, client: null, publisher: null }).slice(0, 2)
-    : [];
+  const activeSearchers = searcherState.status === "ready" ? searcherState.searchers : null;
+  const results = trimmed && activeSearchers ? activeSearchers.searchDirectory(query).slice(0, 5) : [];
+  const integrationResults = trimmed && activeSearchers ? activeSearchers.searchIntegrations(query).slice(0, 2) : [];
   // "View all" opens the directory that has matches, preferring libraries.
   const allResultsPath = results.length === 0 && integrationResults.length > 0 ? "/integrations" : "/libraries";
 
@@ -161,7 +178,11 @@ export function SiteSearch({ className = "" }: { className?: string }) {
         type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        onFocus={() => setOpen(true)}
+        onFocus={() => {
+          setOpen(true);
+          warm();
+        }}
+        onPointerEnter={warm}
         onKeyDown={(event) => {
           if (event.key === "Escape") {
             setOpen(false);
@@ -176,7 +197,14 @@ export function SiteSearch({ className = "" }: { className?: string }) {
       <kbd className={styles.shortcut} aria-hidden="true">/</kbd>
       {open && trimmed && (
         <div className="site-search-results" aria-label="Search results">
-          {results.length || integrationResults.length ? (
+          {searcherState.status === "failed" ? (
+            <>
+              <p>Search didn’t load.</p>
+              <button type="button" onClick={warm}>Try again</button>
+            </>
+          ) : activeSearchers === null ? (
+            <p>Searching…</p>
+          ) : results.length || integrationResults.length ? (
             <ul>
               {results.map(({ library, components }) => (
                 <li key={library.slug}>
@@ -190,7 +218,7 @@ export function SiteSearch({ className = "" }: { className?: string }) {
                 <li key={integration.slug}>
                   <Link to="/integrations/$slug" params={{ slug: integration.slug }} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)}>
                     <span>{integration.name}</span>
-                    <small>{integrationTypes(integration).join(" · ")}</small>
+                    <small>{activeSearchers.integrationTypes(integration).join(" · ")}</small>
                   </Link>
                 </li>
               ))}
