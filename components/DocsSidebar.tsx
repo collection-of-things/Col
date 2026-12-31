@@ -156,40 +156,78 @@ export function DocsToc() {
 
   // The router can keep the previous article mounted while the next page loads, so keying the
   // scan on the pathname races the content swap. Watch the DOM instead: rescan whenever the
-  // article's headings actually change (batched per frame), and rebuild the scroll spy with them.
+  // article's headings actually change (batched per frame), and measure the complete current
+  // heading set on scroll frames instead of relying on partial IntersectionObserver entries.
   useEffect(() => {
     const main = document.querySelector<HTMLElement>(".docs-layout-main");
-    if (!main) return;
-    const root = document.querySelector(".app-frame-panel");
-    let spy: IntersectionObserver | null = null;
+    const root = document.querySelector<HTMLElement>(".app-frame-panel");
+    if (!main || !root) return;
+    let headings: HTMLElement[] = [];
     let signature = "";
-    let frame = 0;
+    let scanFrame = 0;
+    let spyFrame = 0;
+
+    const updateActive = () => {
+      spyFrame = 0;
+      if (headings.length === 0) {
+        setActive(null);
+        return;
+      }
+      const rootRect = root.getBoundingClientRect();
+      const bandBottom = rootRect.top + rootRect.height * 0.35;
+      const positions = headings.map((heading) => ({ heading, rect: heading.getBoundingClientRect() }));
+      const inBand = positions
+        .filter(({ rect }) => rect.top < bandBottom && rect.bottom > rootRect.top)
+        .sort((a, b) => a.rect.top - b.rect.top);
+      let next = inBand[0]?.heading.id ?? null;
+
+      // Short pages can run out of scroll distance before their trailing headings reach the
+      // top band. At the end, promote the first heading still waiting below the band.
+      const maxScroll = root.scrollHeight - root.clientHeight;
+      const atBottom = maxScroll > 0 && root.scrollTop >= maxScroll - 1;
+      if (atBottom) {
+        const belowBand = positions
+          .filter(({ rect }) => rect.top >= bandBottom && rect.top < rootRect.bottom)
+          .sort((a, b) => a.rect.top - b.rect.top)[0];
+        if (belowBand) next = belowBand.heading.id;
+      }
+      if (next) setActive(next);
+    };
+
+    const scheduleSpy = () => {
+      cancelAnimationFrame(spyFrame);
+      spyFrame = requestAnimationFrame(updateActive);
+    };
     const scan = () => {
-      const headings = [...main.querySelectorAll<HTMLElement>("h2[id]")];
-      const next = headings.map((heading) => heading.id).join("\0");
+      const nextHeadings = [...main.querySelectorAll<HTMLElement>("h2[id]")];
+      const next = nextHeadings.map((heading) => heading.id).join("\0");
       if (next === signature) return;
       signature = next;
-      spy?.disconnect();
+      headings = nextHeadings;
       setItems(headings.map((heading) => ({ id: heading.id, title: heading.dataset.title ?? heading.textContent ?? "" })));
       setActive(headings[0]?.id ?? null);
-      spy = new IntersectionObserver(
-        (entries) => {
-          const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-          if (visible[0]) setActive(visible[0].target.id);
-        },
-        { root, rootMargin: "0px 0px -65% 0px" },
-      );
-      const current = spy;
-      headings.forEach((heading) => current.observe(heading));
+      scheduleSpy();
     };
-    const schedule = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(scan);
+    const scheduleScan = () => {
+      cancelAnimationFrame(scanFrame);
+      scanFrame = requestAnimationFrame(scan);
     };
-    schedule();
-    const mutations = new MutationObserver(schedule);
+    scheduleScan();
+    const mutations = new MutationObserver(scheduleScan);
     mutations.observe(main, { childList: true, subtree: true });
-    return () => { mutations.disconnect(); spy?.disconnect(); cancelAnimationFrame(frame); };
+    const resize = new ResizeObserver(scheduleSpy);
+    resize.observe(main);
+    resize.observe(root);
+    root.addEventListener("scroll", scheduleSpy, { passive: true });
+    window.addEventListener("resize", scheduleSpy);
+    return () => {
+      mutations.disconnect();
+      resize.disconnect();
+      root.removeEventListener("scroll", scheduleSpy);
+      window.removeEventListener("resize", scheduleSpy);
+      cancelAnimationFrame(scanFrame);
+      cancelAnimationFrame(spyFrame);
+    };
   }, []);
 
   if (items.length < 2) return null;
